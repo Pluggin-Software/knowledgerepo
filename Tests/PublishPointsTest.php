@@ -145,16 +145,16 @@ final class PublishPointsTest extends TestCase
     {
         self::assertMatchesRegularExpression(
             "~'3\\.18\\.0'\\s*=>\\s*\\[\\s*'__run_update_function__'\\s*=>\\s*'krepo_3180_stamp_articles'~",
-            (string) file_get_contents(Paths::web() . '/modules/KnowledgeRepo/updates.php')
+            (string) file_get_contents(Paths::module('KnowledgeRepo') . '/updates.php')
         );
         $config = [];
-        include Paths::web() . '/modules/KnowledgeRepo/config.php';
+        include Paths::module('KnowledgeRepo') . '/config.php';
         self::assertSame('3.18.3', $config['version_number']);
     }
 
     public function testTheMigrationStampsEveryPublicUndeletedArticleOnce(): void
     {
-        require_once Paths::web() . '/modules/KnowledgeRepo/updates.php';
+        require_once Paths::module('KnowledgeRepo') . '/updates.php';
         $db = new SqliteDB();
         $db->exec(SqliteDB::CORE_POINTS_DDL);
         $db->exec('CREATE TABLE mdsg_krepo (mdsg_krepo_id INTEGER PRIMARY KEY, user_id INT, title TEXT, is_private INT, deleted INT DEFAULT 0, date_added TEXT)');
