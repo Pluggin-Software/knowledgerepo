@@ -1,0 +1,24 @@
+{# The whole document every outside page is (3.16.0), from
+   KnowledgeRepo::outside_page(). Not the theme's wrapper: an outside guest
+   gets no site navigation, no staff controls and no scripts but the one the
+   landing page needs. The headers say the same as the two meta tags.
+
+   Autoescaped (the module's config.php). body is markup the module rendered
+   from one of the external-*.twig templates, so it prints |raw. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ css_url }}">
+</head>
+<body class="krepo-outside">
+    <main class="krepo-outside-main">
+        {{ body|raw }}
+    </main>
+    {% if js_url %}<script src="{{ js_url }}"></script>{% endif %}
+</body>
+</html>

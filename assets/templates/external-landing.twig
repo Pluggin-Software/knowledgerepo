@@ -1,0 +1,18 @@
+{# The invitation's landing page (3.16.0), /shared/guest#t=TOKEN, from
+   KnowledgeRepo::rout_guest(). The token is in the address's fragment, which
+   the browser never sends to the server; javascript.js reads it, clears it
+   from the address bar, puts it in the form and posts it to guest_signin().
+   The token field is empty here, always. #}
+<div class="krepo-outside-card">
+    <p class="krepo-outside-opening" id="krepo-guest-opening">Opening your shared item…</p>
+    <noscript><p>Please turn on JavaScript to open this link.</p></noscript>
+    <p class="krepo-outside-missing" id="krepo-guest-missing" hidden>
+        This link is incomplete. Open it again from your invitation email.
+    </p>
+    <form method="post" action="{{ action }}" id="krepo-guest-signin" class="krepo-outside-signin">
+        {{ csrf_field }}
+        <input type="hidden" name="useclass" value="{{ classname }}">
+        <input type="hidden" name="usemethod" value="guest_signin">
+        <input type="hidden" name="token" value="">
+    </form>
+</div>

@@ -1,0 +1,26 @@
+{# Email link (3.15.0), the body of the modal ajax_email_link_dialog() answers.
+   email_link_dialog() wraps it in the es_ajax_submit form (useclass,
+   usemethod = share_article, mdsg_krepo_id, csrf token), so nothing here is a
+   <form>. It grants nothing: each person picked gets a notification and an
+   email pointing at a public article they can already read.
+
+   Autoescaped (the module's config.php); people is the picker, built in PHP,
+   and prints |raw. #}
+<div class="krepo-email-link-dialog">
+    <h3 class="krepo-share-title">Email a link to &ldquo;{{ title }}&rdquo;</h3>
+
+    {% if error %}
+        <p class="krepo-share-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <div class="krepo-email-link-people">
+        {{ people|raw }}
+        <p class="krepo-email-link-hint">Up to {{ max }} people. Each gets a notification and an email with the link.</p>
+    </div>
+
+    <label class="krepo-email-link-note">
+        <span>Note (optional)</span>
+        <textarea name="share_note" class="form form-control" rows="3" maxlength="{{ note_max }}"
+                  placeholder="Add a note (optional)">{{ note }}</textarea>
+    </label>
+</div>

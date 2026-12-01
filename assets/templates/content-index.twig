@@ -1,0 +1,94 @@
+{# The shelf: categories down the side, articles in the middle. What is in the
+   middle is the fragment ajax_search() returns too — the recent view and the
+   list (content-recent.twig, content-list.twig) — so live search, sorting and
+   paging return exactly the same markup. #}
+<div class="krepo-body">
+
+    {# On a phone the tree and tags fold away behind "Folders" (3.12.3): open on
+       All articles, where you choose one, closed inside a folder so its
+       contents come first. It arrives open; the line after it closes it
+       before the first paint, on a phone only, so neither size flickers. #}
+    <details class="krepo-cats krepo-side" open>
+        <summary class="krepo-side-toggle"><i class="fa fa-folder-tree" aria-hidden="true"></i> Folders{% if cat_id %} and tags{% endif %}</summary>
+        <div class="krepo-folders-head">
+            <h2>Folders</h2>
+            {# a new top-level folder: private for anyone, the shelf for an admin #}
+            {% if can_add_private or can_add_shelf %}
+                <details class="krepo-menu">
+                    <summary class="krepo-add-folder" title="New folder" aria-label="New folder"><i class="fa fa-folder-plus" aria-hidden="true"></i></summary>
+                    <div class="krepo-menu-body krepo-new-folder krepo-menu-left">
+                        <label for="krepo_new_top">New folder</label>
+                        <input type="text" id="krepo_new_top" class="form form-control krepo-new-name" maxlength="200" placeholder="Name" autocomplete="off">
+                        {% if can_add_shelf and can_add_private %}
+                            <select class="form form-control krepo-new-kind" aria-label="Kind of folder">
+                                <option value="shelf">In Community — everyone sees it</option>
+                                <option value="private">Private — only you, and whoever you share it with</option>
+                            </select>
+                        {% elseif can_add_shelf %}
+                            <input type="hidden" class="krepo-new-kind" value="shelf">
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-primary krepo-new-go" data-parent="0">Create</button>
+                    </div>
+                </details>
+            {% endif %}
+        </div>
+        <ul>
+            <li{% if not cat_id %} class="selected"{% endif %}>
+                <a href="{{ links.index|e('html_attr') }}">All articles</a>
+            </li>
+            {% for cat in categories %}
+                <li{% if cat.selected %} class="selected"{% endif %}>
+                    <a href="{{ links.index|e('html_attr') }}?cat={{ cat.mdsg_krepo_cats_id|e('url') }}">
+                        {# one span for the icon and the name: the link spreads its children apart, so a loose icon sat at the left edge with the name stranded mid-row #}
+                        <span class="krepo-cat-name">{% if cat.is_removed %}<i class="fa fa-trash-can krepo-lock" title="Removed articles you can bring back"></i> {% endif %}{% if cat.is_imported %}<i class="fa fa-file-import krepo-lock" title="Your imports, not checked yet"></i> {% endif %}{{ cat.title|e }}</span> <span class="krepo-count">{{ cat.article_count }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {# the folder tree (3.12.0): shelf folders, then private ones. Each row
+           knows its depth and parent; ▶ opens and closes a branch here, and a
+           folder is a drop target for articles and other folders. #}
+        <ul class="krepo-tree" role="tree" aria-label="Folders">
+            {% for f in folders %}
+                {% if f.first_private %}<li class="krepo-tree-head" role="presentation">Private</li>{% endif %}
+                <li class="krepo-tree-row{% if f.selected %} selected{% endif %}{% if f.is_private %} is-private{% endif %}"
+                    role="treeitem" data-folder="{{ f.mdsg_krepo_cats_id }}" data-parent="{{ f.parent }}"
+                    data-depth="{{ f.depth }}"{% if f.has_kids %} aria-expanded="{{ f.is_open ? 'true' : 'false' }}"{% endif %}
+                    {% if f.can_manage %} draggable="true" data-movable="1"{% endif %}
+                    style="--krepo-depth: {{ f.depth }}"{% if not f.shown %} hidden{% endif %}>
+                    {% if f.has_kids %}
+                        <button type="button" class="krepo-twisty" aria-label="{{ f.is_open ? 'Close' : 'Open' }} {{ f.title|e('html_attr') }}">{{ f.is_open ? '▾' : '▸' }}</button>
+                    {% else %}
+                        <span class="krepo-twisty-gap" aria-hidden="true"></span>
+                    {% endif %}
+                    <a href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}">
+                        <span class="krepo-folder-icon" aria-hidden="true"></span>
+                        <span class="krepo-cat-name">{{ f.title|e }}</span>
+                        <span class="krepo-count">{{ f.article_count }}</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="krepo-empty">No folders yet.</li>
+            {% endfor %}
+        </ul>
+
+        {# only tags on articles this reader can see, counted the same way #}
+        {% if tag_list %}
+            <h2 class="krepo-tags-head">Tags</h2>
+            <div class="krepo-tag-cloud">
+                {% for t in tag_list %}
+                    <a class="krepo-label{% if t.selected %} selected{% endif %}"
+                       href="{{ links.index|e('html_attr') }}{% if not t.selected %}?tag={{ t.slug|e('url') }}{% endif %}"
+                       {% if t.selected %}aria-current="true" title="Showing this tag; click to clear"{% endif %}>{{ t.name|e }} <span class="krepo-count">{{ t.article_count }}</span></a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </details>
+    {% if cat_id %}<script>if (window.matchMedia('(max-width: 760px)').matches) { document.currentScript.previousElementSibling.removeAttribute('open'); }</script>{% endif %}
+
+    <div class="krepo-results es_list_body" id="krepo_results">
+        {{ articles|raw }}
+    </div>
+
+</div>

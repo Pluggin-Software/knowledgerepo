@@ -1,0 +1,1683 @@
+/*
+ * Knowledge Repo
+ *
+ * This file used to be a copy of the Bluesheets stylesheet: 569 lines of
+ * .bls-* and .bluesheet rules this module never used, plus overrides of .btn,
+ * .btn-danger and friends that fought the theme's own buttons on any page the
+ * module loaded, and a Google Fonts @import that fetched a webfont from an
+ * external host on every request. None of it is here now.
+ *
+ * Everything below is namespaced under .krepo so it cannot reach the rest of
+ * the page, and colors follow the theme rather than restating it.
+ */
+
+:root {
+    --krepo-ink: #1A607A;
+    --krepo-line: #e0e0e0;
+    --krepo-muted: #4A626A;   /* the intranet's muted ink: #6b7280 was 4.13:1 on the tinted rows (3.11.11) */
+    --krepo-hover: #f6f9fb;
+}
+
+.krepo {
+    padding: 20px 30px 40px;
+}
+
+/* ---------- head ---------- */
+
+.krepo-head {
+    border-bottom: 2px solid var(--krepo-line);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+}
+
+.krepo-head h1 {
+    margin: 0 0 12px;
+    font-size: 1.9em;
+}
+
+.krepo-head h1 a {
+    color: var(--krepo-ink);
+    text-decoration: none;
+}
+
+.krepo-head-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* the search field takes the room that is going spare, so it stays usable
+   when the buttons wrap onto their own line */
+.krepo-search {
+    flex: 1 1 260px;
+    min-width: 200px;
+}
+
+/* ---------- two columns ---------- */
+
+.krepo-body {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.krepo-cats {
+    flex: 0 0 230px;
+}
+
+.krepo-results {
+    flex: 1 1 auto;
+    min-width: 0; /* long titles wrap instead of stretching the column */
+}
+
+@media (max-width: 760px) {
+    .krepo-body { display: block; }
+    .krepo-cats { margin-bottom: 24px; }
+}
+
+/* ---------- search results with no shelf behind them ---------- */
+
+/* On the article and category screens page.twig provides the results
+   container, since those routes render no shelf of their own. It sits between
+   the header and the route's content and must cost nothing until it holds
+   something — :empty does that with no JS, because html_element_post() sets
+   the contents and nothing else. */
+.krepo-search-panel:empty {
+    display: none;
+}
+
+/* No rule of its own: every .krepo-item already ends in one, so a border here
+   lands a second line a few pixels under the first. The gap does the work. */
+.krepo-search-panel {
+    margin-bottom: 30px;
+}
+
+/* ---------- categories ---------- */
+
+.krepo-cats h2 {
+    font-size: 1em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--krepo-muted);
+    margin: 0 0 8px;
+}
+
+.krepo-cats ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.krepo-cats li a {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.krepo-cat-name {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.krepo-cat-name .krepo-lock {
+    margin-right: 2px;
+}
+
+.krepo-cats li a:hover {
+    background: var(--krepo-hover);
+}
+
+.krepo-cats li.selected a {
+    background: var(--krepo-ink);
+    color: #fff;
+    font-weight: 600;
+}
+
+.krepo-count {
+    color: var(--krepo-muted);
+    font-size: .85em;
+}
+
+.krepo-cats li.selected .krepo-count {
+    color: #cfe3ec;
+}
+
+/* ---------- article list ---------- */
+
+.krepo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.krepo-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--krepo-line);
+}
+
+.krepo-item-title {
+    font-size: 1.08em;
+    font-weight: 600;
+    color: var(--krepo-ink);
+}
+
+.krepo-item-meta {
+    color: var(--krepo-muted);
+    font-size: .87em;
+    margin-top: 3px;
+}
+
+/* ---------- the shelf: recent view and the full list (3.7.0) ---------- */
+
+.krepo-section-title {
+    font-size: 1em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--krepo-muted);
+    margin: 0 0 4px;
+}
+
+.krepo-recent {
+    margin-bottom: 30px;
+}
+
+/* core's es_list_head puts the count on the right; with a heading beside it
+   the two sit at either end */
+.krepo .krepo-list-head {
+    justify-content: space-between;
+}
+
+.krepo-table {
+    width: 100%;
+}
+
+.krepo-table td {
+    vertical-align: top;
+    padding: 10px 8px;
+    border-top: 1px solid var(--krepo-line);
+}
+
+.krepo-table td:first-child {
+    width: 60%;
+}
+
+.krepo-table .krepo-item-title {
+    font-size: 1em;
+}
+
+.krepo-table .krepo-when {
+    white-space: nowrap;
+    color: var(--krepo-muted);
+    font-size: .9em;
+}
+
+/* the download links: icons, side by side, never wrapped under each other */
+.krepo-table .krepo-downloads {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.krepo-table .krepo-downloads a {
+    color: var(--krepo-muted);
+    font-size: 1.1em;
+    padding: 0 3px;
+}
+
+.krepo-table .krepo-downloads a:hover,
+.krepo-table .krepo-downloads a:focus-visible {
+    color: var(--krepo-ink);
+}
+
+/* On a phone each article is a small card (3.11.4): the title and its tags
+   across the whole width, then author, updated and the Word/PDF links on one
+   quiet line. Four columns squeezed the titles to a strip four words wide and
+   pushed the download links off the screen. The sort headers stay, as a row
+   of links above the cards. */
+@media (max-width: 760px) {
+    .krepo-table,
+    .krepo-table tbody,
+    .krepo-table thead {
+        display: block;
+        width: 100%;
+    }
+
+    .krepo-table thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 14px;
+        border-bottom: 1px solid var(--krepo-line);
+    }
+
+    .krepo-table thead th {
+        display: block;
+        width: auto;
+        border: 0;
+        padding: 6px 0;
+        font-size: .9em;
+    }
+
+    .krepo-table thead th.krepo-downloads-head {
+        display: none;
+    }
+
+    .krepo-table tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--krepo-line);
+    }
+
+    .krepo-table tbody tr:first-child {
+        border-top: 0;
+    }
+
+    .krepo-table td,
+    .krepo-table td:first-child {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+    }
+
+    .krepo-table td:first-child {
+        flex: 1 0 100%;
+    }
+
+    .krepo-table td.krepo-muted,
+    .krepo-table .krepo-when {
+        font-size: .85em;
+        white-space: normal;
+    }
+
+
+    .krepo-table .krepo-downloads {
+        margin-left: auto;
+    }
+
+    .krepo-table .krepo-downloads a {
+        display: inline-block;
+        padding: 4px 6px;
+    }
+}
+
+.krepo-private,
+.krepo-system {
+    display: inline-block;
+    background: #ffe69a;
+    color: #6b4d00;
+    border-radius: 3px;
+    padding: 1px 7px;
+    font-size: .78em;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+.krepo-empty {
+    color: var(--krepo-muted);
+    padding: 18px 0;
+}
+
+/* ---------- one article ---------- */
+
+.krepo-back {
+    margin-bottom: 10px;
+}
+
+.krepo-article h2 {
+    margin: 0 0 4px;
+}
+
+.krepo-article-cats {
+    margin: 12px 0;
+}
+
+.krepo-tag {
+    display: inline-block;
+    border: 1px solid var(--krepo-line);
+    border-radius: 12px;
+    padding: 2px 12px;
+    margin: 0 6px 6px 0;
+    font-size: .85em;
+    color: var(--krepo-ink);
+    text-decoration: none;
+}
+
+.krepo-tag:hover {
+    background: var(--krepo-hover);
+}
+
+/* Article bodies are pasted from Word and Outlook and carry their own inline
+   styling, so this only fixes what would otherwise break the page: images and
+   tables wider than the column. */
+.krepo-content {
+    margin: 20px 0 30px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.krepo-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.krepo-content table {
+    max-width: 100%;
+    display: block;
+    overflow-x: auto;
+}
+
+/* Summernote floats a picture with no margin, so the text ran right up
+   against its edge. A gap on the side the text is on. */
+.krepo-content img[style*="float: left"] {
+    margin: 0 12px 6px 0;
+}
+
+.krepo-content img[style*="float: right"] {
+    margin: 0 0 6px 12px;
+}
+
+/* A picture floated beside the text keeps its float on a phone but never more
+   than 45% of the column: a 225px picture floated in a 269px column left the
+   text a strip 44px wide, a word to a line (3.11.6). */
+@media (max-width: 760px) {
+    .krepo-content img[style*="float"] {
+        max-width: 45%;
+    }
+}
+
+/* The Secret Field (3.4.0): encrypted in the database, plain text here. */
+.krepo-secret {
+    border: 1px solid var(--krepo-line);
+    border-left: 4px solid #6b4d00;
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin: 0 0 24px;
+}
+
+.krepo-secret-label {
+    color: var(--krepo-muted);
+    font-size: .87em;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.krepo-secret-value {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.krepo-secret-unreadable {
+    margin: 0;
+    color: #a94442;
+}
+
+/* the edit form's Save row, at its foot */
+.krepo-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--krepo-line);
+}
+
+/* ---------- the article's buttons, under its title (3.15.0, two rows
+   since the fix round 1 that follows it) ---------- */
+
+.krepo-article-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--krepo-line);
+}
+
+.krepo-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+/* On a phone the buttons wrap onto more rows rather than running off the
+   screen, and the downloads say just "Word" and "PDF" — the icon and the
+   tooltip already say what they are (3.11.6). */
+@media (max-width: 760px) {
+    .krepo-article-actions .krepo-long-label {
+        display: none;
+    }
+}
+
+/* ---------- the Share dialog (3.15.0, share-dialog.twig) ---------- */
+
+.krepo-share {
+    max-width: 640px;
+}
+
+.krepo-share-title {
+    margin: 0 0 14px;
+    overflow-wrap: anywhere;
+}
+
+.krepo-share-heading {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+.krepo-share-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--krepo-line);
+    border-radius: 5px;
+}
+
+.krepo-share-rows:empty {
+    display: none;
+}
+
+.krepo-share-owner,
+.krepo-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    transition: background-color .4s;
+}
+
+.krepo-share-owner + .krepo-share-row,
+.krepo-share-row + .krepo-share-row {
+    border-top: 1px solid var(--krepo-line);
+}
+
+.krepo-share-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.krepo-share-email {
+    color: var(--krepo-muted);
+    font-size: .87em;
+    overflow-wrap: anywhere;
+}
+
+/* the level and ✕ sit at the right (margin-left: auto) */
+
+.krepo-share-level {
+    margin-left: auto;
+    color: var(--krepo-muted);
+    font-size: .9em;
+}
+
+.krepo-share-select {
+    width: auto;
+    margin-left: auto;
+}
+
+.krepo-share-remove {
+    border: 0;
+    background: none;
+    font-size: 1.3em;
+    line-height: 1;
+    padding: 2px 6px;
+    color: var(--krepo-muted);
+    cursor: pointer;
+}
+
+.krepo-share-remove:hover,
+.krepo-share-remove:focus-visible {
+    color: #a94442;
+}
+
+.krepo-share-row.is-flash {
+    background: var(--krepo-hover);
+}
+
+/* Everyone at MDSG chosen: the grants go on save */
+.krepo-share-rows.is-cleared .krepo-share-row {
+    opacity: .45;
+}
+
+.krepo-share-add {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* the label on its own line, then the picker and its Add button */
+.krepo-share-add-people,
+.krepo-share-add-roles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.krepo-share-add label {
+    flex: 0 0 100%;
+    margin: 0;
+}
+
+.krepo-share-add .select2-container {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.krepo-share-add-btn {
+    flex: 0 0 auto;
+}
+
+.krepo-share-access {
+    width: auto;
+    max-width: 100%;
+}
+
+.krepo-share-warning {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-left: 4px solid #b8860b;
+    background: #fcf8e3;
+}
+
+.krepo-share-notify {
+    margin-top: 16px;
+}
+
+.krepo-share-notify label {
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.krepo-share-count {
+    color: var(--krepo-muted);
+    font-size: .87em;
+}
+
+.krepo-share-notify textarea {
+    margin-top: 6px;
+}
+
+.krepo-share-link {
+    margin: 16px 0 0;
+}
+
+.krepo-share-error,
+.krepo-share-refused {
+    color: #a94442;
+}
+
+/* the dialog's own status line, and the open link (3.17.0) */
+.krepo-share-notice {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-left: 4px solid #3c763d;
+    background: #dff0d8;
+}
+
+.krepo-share-public {
+    margin-top: 12px;
+}
+
+.krepo-share-public-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.krepo-share-public-off,
+.krepo-share-public-state {
+    margin: 4px 0 0;
+    color: var(--krepo-muted);
+}
+
+.krepo-share-public-settings {
+    margin-top: 8px;
+}
+
+.krepo-share-public-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 8px 0;
+    padding: 8px 10px;
+    border: 1px solid #d9e2ec;
+    border-radius: 6px;
+}
+
+.krepo-share-public-row {
+    flex: 0 0 100%;
+    margin: 0;
+}
+
+.krepo-share-public-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border-left: 4px solid #b8860b;
+    background: #fcf8e3;
+}
+
+.krepo-share-public-confirm[hidden] {
+    display: none;
+}
+
+.krepo-share-public-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.krepo-share-public-fields label {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+}
+
+.krepo-share-public-fields select,
+.krepo-share-public-fields input {
+    width: 100%;
+    margin-top: 4px;
+    font-weight: normal;
+}
+
+.krepo-share-public-clear {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 0;
+    font-weight: normal;
+}
+
+.krepo-share-public-help {
+    margin: 6px 0 0;
+    color: var(--krepo-muted);
+    font-size: .87em;
+}
+
+/* outside guests (3.16.0): rows like a grant's, and the invite box */
+.krepo-share-guest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    transition: background-color .4s, opacity .2s;
+}
+
+.krepo-share-rows > li + .krepo-share-guest,
+.krepo-share-guest + li {
+    border-top: 1px solid var(--krepo-line);
+}
+
+.krepo-share-guest.is-flash {
+    background: var(--krepo-hover);
+}
+
+.krepo-share-guest.is-pending .krepo-share-email {
+    font-style: italic;
+}
+
+.krepo-share-guest.is-pending .krepo-share-remove {
+    margin-left: auto;
+}
+
+.krepo-share-guest.is-expired .krepo-share-guest-status,
+.krepo-share-guest.is-inactive .krepo-share-guest-status {
+    color: #a94442;
+}
+
+/* ✕ pressed: withdrawn on save, Undo puts it back */
+.krepo-share-guest.is-revoked .krepo-share-name,
+.krepo-share-guest.is-revoked .krepo-share-email {
+    text-decoration: line-through;
+    opacity: .55;
+}
+
+.krepo-share-guest-revoke {
+    border: 0;
+    background: none;
+    font-size: 1.3em;
+    line-height: 1;
+    padding: 2px 6px;
+    color: var(--krepo-muted);
+    cursor: pointer;
+}
+
+.krepo-share-guest.is-revoked .krepo-share-guest-revoke {
+    font-size: .9em;
+    text-decoration: underline;
+}
+
+.krepo-share-guest-revoke:hover,
+.krepo-share-guest-revoke:focus-visible {
+    color: #a94442;
+}
+
+.krepo-share-invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 12px;
+}
+
+.krepo-share-invite label {
+    flex: 0 0 100%;
+    margin: 0;
+}
+
+.krepo-share-invite .krepo-share-guest-email {
+    flex: 1 1 200px;
+    min-width: 0;
+    width: auto;
+}
+
+.krepo-share-invite .krepo-share-guest-days {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.krepo-share-invite-help {
+    flex: 0 0 100%;
+    margin: 2px 0 0;
+    color: var(--krepo-muted);
+    font-size: .87em;
+}
+
+/* Email link (3.15.0): the reader's dialog, a picker and a note */
+.krepo-email-link-dialog {
+    max-width: 560px;
+}
+
+.krepo-email-link-people label,
+.krepo-email-link-note > span {
+    display: block;
+    margin: 0 0 4px;
+    font-weight: 600;
+}
+
+.krepo-email-link-people .select2-container {
+    width: 100% !important;
+}
+
+.krepo-email-link-hint {
+    margin: 4px 0 12px;
+    font-size: 13px;
+    color: #666;
+}
+
+.krepo-email-link-note {
+    display: block;
+    font-weight: normal;
+}
+
+/* the list marks what the reader has kept */
+.krepo-item-bookmarked {
+    color: #b8860b;
+    margin-left: 6px;
+}
+
+/* ---------- delete confirmation ---------- */
+
+.krepo-confirm {
+    max-width: 560px;
+}
+
+.krepo-confirm-what {
+    font-size: 1.15em;
+    font-weight: 600;
+    color: var(--krepo-ink);
+    border-left: 3px solid var(--krepo-line);
+    padding-left: 12px;
+    margin: 14px 0;
+}
+
+/* ---------- forms and categories admin ---------- */
+
+.krepo-form h2 {
+    margin-bottom: 16px;
+}
+
+.krepo-cat-add {
+    display: flex;
+    gap: 8px;
+    max-width: 460px;
+    margin-bottom: 20px;
+}
+
+.krepo-cat-table {
+    width: 100%;
+    max-width: 620px;
+    border-collapse: collapse;
+}
+
+.krepo-cat-table th,
+.krepo-cat-table td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--krepo-line);
+}
+
+.krepo-cat-table th {
+    color: var(--krepo-muted);
+    font-size: .85em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+/* ---------- dashboard widget ----------
+   The widget is delivered by AJAX into a dashboard column, so it loads this
+   stylesheet itself and cannot rely on anything the module page sets up. Rules
+   here are scoped to .krepo-widget so they cannot reach the full-page shelf,
+   which shares the .krepo-list and .krepo-item class names. */
+
+.krepo-widget .krepo-widget-head h2 {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* the title takes what is left; the button keeps its size, so a long title
+   wraps rather than squeezing the button into its own icon */
+.krepo-widget .krepo-widget-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.krepo-widget .krepo-widget-new {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: .5em;
+}
+
+.krepo-widget h2 .krepo-widget-new {
+    font-size: .5em;
+}
+
+.krepo-widget .krepo-widget-body {
+    padding: 10px 12px 14px;
+}
+
+/* inside the Dashboard's frame (Dashboard 2.5.0) the frame is the padding */
+.dw-frame .krepo-widget .krepo-widget-body {
+    padding: 0;
+}
+
+/* overrides the page rule, where the search box sits in a flex row beside the
+   buttons and is sized to share the space with them */
+.krepo-widget .krepo-search {
+    flex: none;
+    min-width: 0;
+    width: 100%;
+}
+
+.krepo-widget .krepo-widget-results {
+    margin-top: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+/* tighter than the page's 12px rows: eight results have to fit a column */
+.krepo-widget .krepo-item {
+    padding: 7px 0;
+}
+
+.krepo-widget .krepo-item-title {
+    font-size: .97em;
+    font-weight: 500;
+}
+
+/* the initial view, before a search: a caption and when each was touched */
+.krepo-widget .krepo-widget-caption {
+    color: var(--krepo-muted);
+    font-size: .8em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.krepo-widget .krepo-widget-when {
+    color: var(--krepo-muted);
+    font-size: .8em;
+}
+
+.krepo-widget .krepo-empty {
+    padding: 10px 0;
+    font-size: .9em;
+}
+
+/* a search's matching folders (3.13.1) */
+.krepo-widget .krepo-widget-folders { margin-bottom: 6px; }
+.krepo-widget .krepo-widget-folders .krepo-item-title { font-weight: 600; }
+.krepo-widget .krepo-widget-folders .krepo-widget-when { padding-left: 22px; }
+.krepo-widget .krepo-widget-more { display: inline-block; font-size: .85em; margin: 0 0 8px; }
+
+/* --- Sharing (3.5.0) ------------------------------------------------------ */
+
+.krepo-share-note,
+.krepo-muted {
+    color: var(--krepo-muted);
+    font-size: .87em;
+}
+
+.krepo-shared-with {
+    color: var(--krepo-muted);
+    font-size: .9em;
+    margin: 10px 0 0;
+}
+
+.krepo-grantee {
+    display: inline-block;
+    background: var(--krepo-hover);
+    border: 1px solid var(--krepo-line);
+    border-radius: 3px;
+    padding: 1px 7px;
+    margin: 2px 4px 2px 0;
+    color: #333;
+}
+
+.krepo-share-manage {
+    margin-left: 6px;
+    white-space: nowrap;
+}
+
+/* a button (it opens the Share dialog) that reads as the link it was */
+button.krepo-share-manage {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.krepo-editor-note {
+    background: var(--krepo-hover);
+    border-left: 4px solid var(--krepo-ink);
+    padding: 8px 12px;
+}
+
+.krepo-lock {
+    color: var(--krepo-muted);
+    font-size: .85em;
+}
+
+.krepo-cats-section {
+    margin: 0 0 30px;
+    max-width: 760px;
+}
+
+.krepo-cats-section .krepo-cat-table {
+    max-width: none;
+}
+
+.krepo-cats-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.krepo-cat-actions {
+    white-space: nowrap;
+}
+
+
+/* -------------------------------------------------------------------------
+ * Tags (3.10.0) — core's shared tags, estuaries\Tags.
+ *
+ * .krepo-label, not .krepo-tag: categories already wear .krepo-tag as pills,
+ * and a tag has to read as a different kind of thing from a category. Square
+ * corners and a tinted fill, against the category's outlined pill.
+ * ---------------------------------------------------------------------- */
+.krepo-label {
+    display: inline-block;
+    /* a tint of --krepo-ink; --krepo-hover is too faint to read as a chip */
+    background: #e4eff4;
+    border-radius: 3px;
+    padding: 1px 8px;
+    margin: 0 4px 4px 0;
+    font-size: .8em;
+    color: var(--krepo-ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.krepo-label:hover {
+    background: #cfe3ec;
+    color: var(--krepo-ink);
+}
+
+.krepo-label.selected {
+    background: var(--krepo-ink);
+    color: #fff;
+    font-weight: 600;
+}
+
+.krepo-label.selected .krepo-count {
+    color: #cfe3ec;
+}
+
+.krepo-article-tags {
+    margin: 0 0 12px;
+}
+
+.krepo-article-tags .krepo-label {
+    font-size: .85em;
+    padding: 2px 10px;
+}
+
+.krepo-row-tags {
+    margin-top: 4px;
+}
+
+.krepo-cats .krepo-tags-head {
+    margin-top: 20px;
+}
+
+.krepo-tag-cloud {
+    padding: 0 4px;
+}
+
+.krepo-clear-tag {
+    margin-left: 12px;
+    font-size: .85em;
+}
+
+/* -------------------------------------------------------------------------
+ * Revisions (3.11.0): the panel that slides in from the left, and the banner
+ * over an old version.
+ * ---------------------------------------------------------------------- */
+.krepo-revisions-panel {
+    width: 340px;
+    max-width: 90vw;
+}
+
+.krepo-revisions-panel .offcanvas-header {
+    border-bottom: 1px solid var(--krepo-line);
+}
+
+.krepo-revisions-panel .offcanvas-title {
+    color: var(--krepo-ink);
+    margin: 0;
+}
+
+.krepo-revisions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.krepo-revisions li a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.krepo-revisions li a:hover {
+    background: var(--krepo-hover);
+}
+
+.krepo-revisions li.is-viewing a {
+    background: var(--krepo-ink);
+    color: #fff;
+}
+
+.krepo-rev-no {
+    font-weight: 600;
+}
+
+.krepo-rev-badge {
+    justify-self: start;
+    background: #e4eff4;
+    color: var(--krepo-ink);
+    border-radius: 3px;
+    padding: 0 6px;
+    font-size: .75em;
+    font-weight: 600;
+}
+
+.krepo-rev-when,
+.krepo-rev-who {
+    grid-column: 1 / -1;
+    font-size: .85em;
+}
+
+.krepo-rev-who {
+    color: var(--krepo-muted);
+}
+
+.krepo-revisions li.is-viewing .krepo-rev-who {
+    color: #cfe3ec;
+}
+
+.krepo-revision-banner {
+    background: #fff8e6;
+    border: 1px solid #f0d58a;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 0 0 16px;
+}
+
+.krepo-revision-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.krepo-revision-actions form {
+    margin: 0;
+}
+
+.krepo-revision-note {
+    margin: 8px 0 0;
+    font-size: .85em;
+    color: var(--krepo-muted);
+}
+
+.krepo-undelete {
+    margin: 0;
+}
+
+/* =========================================================================
+ * Folders (3.12.0): the sidebar tree, the folder bar and the four views.
+ * In the intranet theme's palette (its --th-* tokens, with their values as
+ * fallbacks): teal folders, amber private ones, the theme's lines and tint.
+ * ====================================================================== */
+
+.krepo, .krepo-widget {
+    --kf-primary: var(--th-primary, #105460);
+    --kf-primary-dark: var(--th-primary-dark, #0B3A42);
+    --kf-ink: var(--th-ink, #12313B);
+    --kf-muted: var(--th-muted, #4A626A);
+    --kf-line: var(--th-line, #D5E3E7);
+    --kf-soft: var(--th-line-soft, #EAF1F3);
+    --kf-tint: var(--th-tint, #E4F1F4);
+    --kf-field: var(--th-field, #B9CDD3);
+    --kf-warn-bg: var(--th-warn-bg, #FFF6E5);
+    --kf-warn-ink: var(--th-warn-ink, #5A3E00);
+    --kf-warn-line: var(--th-warn-line, #E8CF9C);
+}
+
+/* icons: a folder and a page, drawn in CSS so nothing is fetched */
+.krepo-folder-icon {
+    display: inline-block; flex: none; position: relative;
+    width: 16px; height: 12px; margin-right: 6px; vertical-align: -1px;
+    background: var(--kf-primary); border-radius: 2px;
+}
+.krepo-folder-icon::before {
+    content: ""; position: absolute; left: 0; top: -3px; width: 7px; height: 4px;
+    background: var(--kf-primary-dark); border-radius: 2px 2px 0 0;
+}
+.krepo-folder-icon.is-private, .is-private > a > .krepo-folder-icon { background: #D9A84A; }
+.krepo-folder-icon.is-private::before, .is-private > a > .krepo-folder-icon::before { background: #B88A2E; }
+/* a page with a folded corner and three lines of text: never mistaken for a checkbox */
+.krepo-doc-icon {
+    display: inline-block; flex: none; width: 12px; height: 15px; margin-right: 7px; vertical-align: -2px;
+    background:
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 2px 6px / 7px 1.5px no-repeat,
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 2px 9px / 7px 1.5px no-repeat,
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 2px 12px / 4px 1.5px no-repeat,
+        linear-gradient(225deg, var(--kf-field) 0 22%, transparent 22%) top right / 5px 5px no-repeat,
+        var(--kf-soft);
+    clip-path: polygon(0 0, 66% 0, 100% 30%, 100% 100%, 0 100%);
+    border-radius: 1px; opacity: .9;
+}
+.krepo-folder-icon.big { width: 56px; height: 42px; border-radius: 4px; margin: 0 auto 6px; display: block; }
+.krepo-folder-icon.big::before { top: -7px; width: 24px; height: 9px; border-radius: 4px 4px 0 0; }
+.krepo-doc-icon.big {
+    width: 40px; height: 50px; margin: 0 auto 6px; display: block;
+    background:
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 7px 18px / 24px 3px no-repeat,
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 7px 26px / 24px 3px no-repeat,
+        linear-gradient(var(--kf-primary), var(--kf-primary)) 7px 34px / 14px 3px no-repeat,
+        linear-gradient(225deg, var(--kf-field) 0 22%, transparent 22%) top right / 14px 14px no-repeat,
+        var(--kf-soft);
+}
+
+/* the sidebar tree */
+.krepo-tree { list-style: none; margin: 4px 0 0; padding: 0; }
+.krepo-tree-head {
+    font: 600 11px 'Roboto', sans-serif; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--kf-muted); margin: 14px 8px 4px;
+}
+.krepo-tree-row {
+    display: flex; align-items: center; gap: 2px;
+    padding-left: calc(var(--krepo-depth, 0) * 16px); border-radius: 5px;
+}
+.krepo-tree-row[hidden] { display: none; }
+.krepo-tree-row > a {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 0;
+    padding: 4px 8px 4px 2px; color: var(--kf-ink); text-decoration: none; border-radius: 5px;
+}
+.krepo-tree-row > a .krepo-cat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krepo-tree-row > a:hover { background: var(--kf-soft); }
+.krepo-tree-row.selected > a { background: var(--kf-tint); color: var(--kf-primary-dark); font-weight: 600; box-shadow: inset 3px 0 0 var(--kf-primary); }
+.krepo-twisty, .krepo-twisty-gap { flex: none; width: 18px; height: 22px; }
+.krepo-twisty {
+    border: 0; background: none; padding: 0; cursor: pointer;
+    color: var(--kf-muted); font-size: 11px; line-height: 22px; border-radius: 4px;
+}
+.krepo-twisty:hover, .krepo-twisty:focus-visible { background: var(--kf-soft); color: var(--kf-ink); }
+
+/* a folder a drag is over */
+.krepo-drop-over, .krepo-tree-row.krepo-drop-over > a {
+    outline: 2px dashed var(--kf-primary); outline-offset: -2px; background: var(--kf-tint) !important;
+}
+[draggable="true"] { cursor: grab; }
+
+/* the folder bar */
+.krepo-folder-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; margin-bottom: 12px; }
+.krepo-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 14px; color: var(--kf-muted); }
+.krepo-crumbs a { color: var(--kf-primary); text-decoration: none; border-radius: 4px; padding: 1px 3px; }
+.krepo-crumbs a:hover { text-decoration: underline; }
+.krepo-crumbs strong { color: var(--kf-ink); font-weight: 600; }
+.krepo-path-sep { color: var(--kf-field); }
+.krepo-folder-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.krepo-views { display: inline-flex; border: 1px solid var(--kf-field); border-radius: 6px; overflow: hidden; background: #fff; }
+.krepo-view {
+    border: 0; border-left: 1px solid var(--kf-line); background: none; padding: 5px 10px;
+    color: var(--kf-muted); font-size: 12px; cursor: pointer;
+}
+.krepo-view:first-child { border-left: 0; }
+.krepo-view.on { background: var(--kf-primary); color: #fff; font-weight: 600; }
+.krepo-view:not(.on):hover { background: var(--kf-soft); color: var(--kf-ink); }
+.krepo-btn-quiet { background: #fff; border: 1px solid var(--kf-field); color: var(--kf-primary); }
+.krepo-btn-quiet:hover { background: var(--kf-soft); color: var(--kf-primary-dark); }
+@media (max-width: 640px) { .krepo-view-name { display: none; } }
+
+.krepo-menu { position: relative; }
+.krepo-menu > summary { list-style: none; cursor: pointer; }
+.krepo-menu > summary::-webkit-details-marker { display: none; }
+.krepo-menu-body {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 280px; padding: 12px;
+    background: #fff; border: 1px solid var(--kf-line); border-radius: 8px; box-shadow: 0 8px 24px rgba(18, 49, 59, .14);
+    display: flex; flex-direction: column; gap: 8px;
+}
+.krepo-menu-body label { font-size: 12px; color: var(--kf-muted); margin: 0; }
+
+/* List: folders first, names with an icon, ▶ opens in place */
+.krepo-name { display: inline-flex; align-items: center; padding-left: calc(var(--krepo-depth, 0) * 20px); }
+.krepo-folder-row td { background: #fbfdfd; }
+.krepo-folder-row .krepo-item-title { font-weight: 600; }
+.krepo-in-place td { background: #f7fafb; }
+
+/* Icons */
+.krepo-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.krepo-tile {
+    display: block; text-align: center; padding: 14px 6px 10px; border-radius: 8px;
+    color: var(--kf-ink); text-decoration: none; border: 1px solid transparent;
+}
+.krepo-tile:hover { background: #fff; border-color: var(--kf-line); text-decoration: none; }
+.krepo-tile-name {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 13px; line-height: 1.3; overflow-wrap: anywhere;
+}
+.krepo-tile small { display: block; color: var(--kf-muted); font-size: 11px; margin-top: 2px; }
+
+/* Stacks */
+.krepo-lane { font: 600 11px 'Roboto', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--kf-muted); margin: 6px 0 10px; }
+.krepo-stacks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 22px 18px; margin-bottom: 20px; padding: 6px 8px 0 0; }
+/* min-width 0: a long title in the peek must cut off with "…", never widen the grid */
+.krepo-stack { position: relative; display: block; min-width: 0; min-height: 124px; color: var(--kf-ink); text-decoration: none; }
+.krepo-stack:hover { text-decoration: none; color: var(--kf-ink); }
+.krepo-stack-sheet, .krepo-stack-face { position: absolute; inset: 0; border: 1px solid var(--kf-line); border-radius: 8px; background: #fff; }
+.krepo-stack-sheet { background: var(--kf-soft); transform: translate(calc(var(--krepo-sheets, 1) * 3px), calc(var(--krepo-sheets, 1) * -3px)) rotate(calc(var(--krepo-sheets, 1) * .8deg)); }
+.krepo-stack-face {
+    position: relative; display: flex; flex-direction: column; min-height: 124px; padding: 11px 13px;
+    border-top: 3px solid var(--kf-primary); box-shadow: 0 4px 12px rgba(18, 49, 59, .08);
+}
+.krepo-stack.is-private .krepo-stack-face { border-top-color: #D9A84A; background: #fffcf6; }
+.krepo-stack:hover .krepo-stack-face { box-shadow: 0 6px 18px rgba(18, 49, 59, .14); }
+.krepo-stack-title { display: flex; align-items: center; font: 500 15px 'Roboto', sans-serif; }
+.krepo-stack-n { margin-left: auto; font: 600 11px 'Open Sans', sans-serif; color: #fff; background: var(--kf-primary); border-radius: 999px; padding: 1px 8px; }
+.krepo-stack.is-private .krepo-stack-n { background: #B88A2E; }
+.krepo-peek { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-top: 6px; font-size: 12px; color: var(--kf-muted); }
+.krepo-peek span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.krepo-peek span::before { content: "— "; color: var(--kf-field); }
+.krepo-stack-more { margin-top: auto; padding-top: 6px; font-size: 12px; font-weight: 600; color: var(--kf-primary); }
+.krepo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 14px; margin-bottom: 16px; }
+.krepo-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 14px; background: #fff; border: 1px solid var(--kf-line); border-radius: 8px; overflow-wrap: anywhere; }
+.krepo-card h3 { margin: 0; font-size: 15px; }
+.krepo-card h3 a { color: var(--kf-primary); text-decoration: none; }
+.krepo-excerpt { margin: 0; font-size: 12.5px; color: var(--kf-ink); opacity: .85; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.krepo-card-meta { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; color: var(--kf-muted); }
+
+/* Columns */
+.krepo-columns { display: flex; min-height: 300px; border: 1px solid var(--kf-line); border-radius: 8px; background: #fff; overflow-x: auto; margin-bottom: 14px; }
+.krepo-col { flex: 0 0 210px; list-style: none; margin: 0; padding: 4px; border-right: 1px solid var(--kf-line); }
+.krepo-col li a {
+    display: flex; align-items: center; padding: 4px 8px; border-radius: 5px;
+    color: var(--kf-ink); text-decoration: none; font-size: 13px;
+}
+.krepo-col li a:hover { background: var(--kf-soft); }
+.krepo-col li.on-path a { background: var(--kf-tint); font-weight: 600; }
+.krepo-col li.selected a { background: var(--kf-primary); color: #fff; }
+.krepo-col-more { margin-left: auto; padding-left: 8px; color: var(--kf-muted); }
+.krepo-col-preview { flex: 1 0 240px; padding: 18px; text-align: center; }
+.krepo-col-preview h3 { font-size: 16px; margin: 4px 0 6px; }
+.krepo-col-preview dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 12px 0; text-align: left; font-size: 12px; }
+.krepo-col-preview dt { color: var(--kf-muted); text-align: right; font-weight: 400; }
+.krepo-col-preview dd { margin: 0; }
+/* a phone has no room for columns: the newest column and the preview only */
+@media (max-width: 720px) {
+    .krepo-col:not(:nth-last-child(2)) { display: none; }
+    .krepo-columns { flex-direction: column; }
+    .krepo-col { flex-basis: auto; border-right: 0; border-bottom: 1px solid var(--kf-line); }
+}
+
+/* the article's folders, as paths */
+.krepo-article-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.krepo-in-label { font-size: 12px; color: var(--kf-muted); }
+.krepo-path {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 2px 9px;
+    border: 1px solid var(--kf-line); border-radius: 999px; background: var(--kf-soft); font-size: 12.5px;
+}
+.krepo-path a { color: var(--kf-primary); text-decoration: none; }
+.krepo-path a:hover { text-decoration: underline; }
+.krepo-path.is-private { background: var(--kf-warn-bg); border-color: var(--kf-warn-line); }
+.krepo-path.is-private a { color: var(--kf-warn-ink); }
+.krepo-hidden-folders {
+    font-size: 12px; color: var(--kf-warn-ink); background: var(--kf-warn-bg);
+    border: 1px solid var(--kf-warn-line); border-radius: 999px; padding: 1px 9px;
+}
+
+/* the article form's folder checkboxes, indented as a tree */
+.krepo-indent { display: inline-block; width: 18px; }
+
+.krepo-note {
+    position: fixed; right: 16px; bottom: 16px; z-index: 2000; max-width: 360px; padding: 10px 14px;
+    background: var(--th-ink, #12313B); color: #fff; border-radius: 8px; font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+/* "New folder" (3.12.1) */
+.krepo-folders-head { display: flex; align-items: center; justify-content: space-between; }
+.krepo-folders-head h2 { margin: 0; }
+.krepo-add-folder {
+    list-style: none; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center;
+    border-radius: 6px; color: var(--kf-primary);
+}
+.krepo-add-folder::-webkit-details-marker { display: none; }
+.krepo-add-folder:hover, .krepo-menu[open] > .krepo-add-folder { background: var(--kf-tint); }
+.krepo-menu-body.krepo-menu-left { right: auto; left: 0; }
+
+/* ---------- phones (3.12.3) ---------- */
+
+/* the sidebar is a <details>: always open on a desktop, its summary hidden */
+.krepo-side-toggle { display: none; }
+@media (max-width: 760px) {
+    .krepo-side-toggle {
+        display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+        padding: 10px 12px; border: 1px solid var(--kf-line); border-radius: 8px; background: #fff;
+        font: 500 14px 'Roboto', sans-serif; color: var(--kf-primary-dark);
+    }
+    .krepo-side-toggle::-webkit-details-marker { display: none; }
+    .krepo-side-toggle::after { content: "▸"; margin-left: auto; color: var(--kf-muted); }
+    .krepo-side[open] > .krepo-side-toggle::after { content: "▾"; }
+    .krepo-side[open] > .krepo-side-toggle { margin-bottom: 12px; }
+    .krepo-side:not([open]) { margin-bottom: 14px; }
+
+    /* menus open from the left edge and fit the screen; the folder bar's
+       hang from the whole toolbar, whichever button opened them */
+    .krepo-menu-body { left: 0; right: auto; width: min(280px, calc(100vw - 40px)); }
+    .krepo-folder-tools { position: relative; }
+    .krepo-folder-tools .krepo-menu { position: static; }
+    .krepo-folder-tools .krepo-menu-body { left: 0; right: 0; width: auto; }
+
+    /* Columns: no empty preview taking up the screen */
+    .krepo-col-preview:not(:has(h3)) { display: none; }
+    .krepo-columns { min-height: 0; }
+    .krepo-col-preview { border-top: 1px solid var(--kf-line); }
+
+    /* the folder bar: path on its own line, tools wrapping beneath */
+    .krepo-folder-tools { margin-left: 0; width: 100%; }
+
+    /* the list: author and date fold under the name */
+    .krepo-folder-table thead { display: none; }
+    .krepo-folder-table tr { display: grid; grid-template-columns: 1fr auto; padding: 6px 0; }
+    .krepo-folder-table td { display: block; border: 0; padding: 2px 8px; }
+    .krepo-folder-table td:first-child { grid-column: 1 / -1; }
+    .krepo-folder-table td.krepo-downloads { grid-row: 2; grid-column: 2; }
+    .krepo-folder-table td.krepo-muted, .krepo-folder-table td.krepo-when { font-size: 12px; }
+    .krepo-folder-table td:empty { display: none; }
+
+    /* Icons: four across */
+    .krepo-icons { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+    .krepo-folder-icon.big { width: 46px; height: 34px; }
+    .krepo-doc-icon.big { width: 32px; height: 40px; }
+
+    /* Stacks: one column */
+    .krepo-stacks, .krepo-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* "Move to…" for an article (3.12.4) */
+.krepo-move-article {
+    border: 0; background: none; padding: 2px 6px; margin-left: 4px; border-radius: 5px;
+    color: var(--kf-muted); cursor: pointer; line-height: 1;
+}
+.krepo-move-article:hover, .krepo-move-article:focus-visible { background: var(--kf-soft); color: var(--kf-primary-dark); }
+.krepo-move-article.btn { margin-left: 6px; color: var(--kf-primary); }
+.krepo-card h3 { display: flex; align-items: flex-start; gap: 4px; }
+.krepo-card h3 a { flex: 1; min-width: 0; }
+.krepo-tile-wrap { position: relative; }
+.krepo-tile-wrap .krepo-move-article { position: absolute; top: 4px; right: 4px; margin: 0; background: rgba(255, 255, 255, .85); }
+.krepo-popover {
+    position: absolute; z-index: 1500; width: 300px; padding: 12px;
+    background: #fff; border: 1px solid var(--th-line, #D5E3E7); border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(18, 49, 59, .18); display: flex; flex-direction: column; gap: 8px;
+}
+.krepo-popover label { margin: 0; font-size: 12px; color: var(--th-muted, #4A626A); }
+.krepo-popover-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 760px) {
+    .krepo-popover {
+        position: fixed; top: auto !important; left: 8px !important; right: 8px; bottom: 8px; width: auto;
+        padding: 16px; border-radius: 12px;
+    }
+    .krepo-popover-actions .btn { flex: 1 1 auto; }
+    /* a bigger target on a touch screen */
+    .krepo-move-article { padding: 6px 10px; }
+}
+
+/* A search's matching folders (3.13.0), above the articles and apart from them */
+.krepo-folder-hits { margin: 0 0 18px; }
+.krepo-hit-list { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--kf-line); border-radius: 8px; background: #fbfdfd; }
+.krepo-hit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; padding: 8px 12px; border-top: 1px solid var(--kf-line); }
+.krepo-hit:first-child { border-top: 0; }
+.krepo-hit .krepo-folder-icon { margin-right: 0; }
+.krepo-hit .krepo-item-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.krepo-hit-meta { color: var(--kf-muted); font-size: 12px; }
+.krepo-hit.krepo-drop-over { background: var(--kf-soft); }
+.krepo-hit-more { margin: 6px 0 0; font-size: 12px; }
+.krepo-hits-articles { margin-top: 4px; }
+
+/* Importing files (3.14.0): the unchecked mark, the banner, the source line */
+.krepo-imported {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; background: var(--kf-tint); color: var(--kf-primary-dark);
+    border: 1px solid var(--kf-field);
+}
+.krepo-import-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 0 16px; padding: 12px 14px; border-radius: 8px;
+    background: var(--kf-tint); border: 1px solid var(--kf-field); color: var(--kf-ink);
+}
+.krepo-imported-from { margin-top: 24px; font-size: 12px; color: var(--kf-muted); }
+
+/* The browser side of importing (3.14.0): the one-file-at-a-time progress
+   panel is appended to <body>, outside .krepo, so it uses literal colors
+   rather than the --kf-* tokens. */
+.krepo-import-panel {
+    position: fixed; right: 16px; bottom: 16px; z-index: 1050; width: min(360px, calc(100vw - 32px));
+    max-height: 60vh; overflow: auto; padding: 14px 16px; border-radius: 10px;
+    background: #fff; border: 1px solid #D5E3E7; box-shadow: 0 10px 30px rgba(18, 49, 59, .18);
+    font-size: 14px; color: #12313B;
+}
+.krepo-import-panel h3 { margin: 0 0 8px; font-size: 15px; }
+.krepo-import-panel ul { list-style: none; margin: 0 0 10px; padding: 0; }
+.krepo-import-panel li { padding: 4px 0; overflow-wrap: anywhere; }
+.krepo-import-panel li.waiting { color: #4A626A; }
+.krepo-import-panel li.done .krepo-import-mark { color: #1E7B4D; font-weight: 700; }
+.krepo-import-panel li.failed .krepo-import-mark { color: #B3261E; font-weight: 700; }
+.krepo-import-panel small { color: #4A626A; }
+#krepo_results.krepo-drop-over { outline: 2px dashed #105460; outline-offset: 4px; }
+
+/* Reviewing imports (3.14.0): ticks on the to-check list, and a PDF beside its original */
+.krepo-tick, .krepo-tick-head { width: 32px; text-align: center; }
+.krepo-row-check { padding: 2px 8px; }
+.krepo-import-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 16px; }
+.krepo-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+/* stays beside the article as it scrolls. The intranet theme's <main> clips
+   its overflow (#main { overflow: auto }), which makes main — a box that never scrolls
+   itself — the one a sticky child sticks inside, so the original scrolled
+   away with the page. Lifted only on a page showing one. */
+#main:has(.krepo-compare), main:has(.krepo-compare) { overflow: visible; }
+.krepo-compare-side { position: sticky; top: 12px; }
+.krepo-compare-pdf { width: 100%; height: calc(100vh - 40px); border: 1px solid var(--kf-line, #D5E3E7); border-radius: 8px; background: #fff; }
+@media (max-width: 1000px) {
+    .krepo-compare { display: block; }
+    .krepo-compare-side { display: none; }
+}
+
+/* --- the outside page (3.16.0) --------------------------------------------
+ * external-page.twig: a bare document for an outside guest, with none of the
+ * theme's styles, so everything it needs is here. */
+body.krepo-outside {
+    margin: 0;
+    background: #f4f6f8;
+    color: #1f2933;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.krepo-outside-main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 16px;
+    box-sizing: border-box;
+}
+.krepo-outside-card {
+    background: #fff;
+    border: 1px solid #dde3e9;
+    border-radius: 8px;
+    padding: 24px;
+    overflow-wrap: anywhere;
+}
+.krepo-outside-title {
+    margin: 0 0 16px;
+    font-size: 1.6em;
+    line-height: 1.25;
+}
+.krepo-outside-body img {
+    max-width: 100%;
+    height: auto;
+}
+.krepo-outside-body table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+.krepo-outside-list {
+    padding-left: 20px;
+}
+.krepo-outside-list li {
+    margin: 6px 0;
+}
+.krepo-outside a {
+    color: #006ea0;
+}
+.krepo-outside-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #e6eaee;
+    font-size: 0.9em;
+    color: #52606d;
+}
+.krepo-outside-closed p,
+.krepo-outside-card > p:only-child {
+    margin: 0;
+}
+/* open links (3.17.0): Copy public link in the footer, and the password form */
+.krepo-outside-foot {
+    align-items: center;
+}
+.krepo-outside-copy,
+.krepo-outside-button {
+    font: inherit;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #006ea0;
+    background: #fff;
+    color: #006ea0;
+    cursor: pointer;
+}
+.krepo-outside-button {
+    background: #006ea0;
+    color: #fff;
+}
+.krepo-outside-password-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+}
+.krepo-outside-password-form input[type="password"] {
+    font: inherit;
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #b8c2cc;
+    border-radius: 6px;
+}
+.krepo-outside-error {
+    margin: 0;
+    color: #b42318;
+}
+/* ---------- Shared outside overview (3.17.0, Task 3) ---------- */
+
+.krepo-share-outside-table .krepo-share-actions { text-align: right; white-space: nowrap; }
+.krepo-share-inactive-badge {
+    background: #ffd7d1;
+    color: #8a2c20;
+}
+tr.krepo-share-inactive td { color: var(--krepo-muted); }
+
+@media (prefers-color-scheme: dark) {
+    body.krepo-outside { background: #121417; color: #e4e7eb; }
+    .krepo-outside-card { background: #1c1f23; border-color: #2e3338; }
+    .krepo-outside-foot { border-color: #2e3338; color: #9aa5b1; }
+    .krepo-outside a { color: #5cb8e6; }
+    .krepo-outside-copy { background: transparent; border-color: #5cb8e6; color: #5cb8e6; }
+    .krepo-outside-button { background: #5cb8e6; border-color: #5cb8e6; color: #121417; }
+    .krepo-outside-password-form input[type="password"] { background: #121417; color: #e4e7eb; border-color: #3e454d; }
+    .krepo-outside-error { color: #f97066; }
+}

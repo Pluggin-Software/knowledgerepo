@@ -1,0 +1,21 @@
+{# Guide partial: how module URLs are shaped. Prepended to every guide section.
+   Rendered by KnowledgeRepo::guide_html() and mailed inside the theme's email
+   wrapper, so styling is inline and deliberately minimal. #}
+<h3 style="margin:24px 0 8px; font-size:16px;">Finding your way</h3>
+<p style="margin:0 0 12px;">
+    The Knowledge Repo is where the office writes down the answer to anything
+    people ask more than once: how to get a license, why an application says you
+    have no access, where the photo archive lives. It comes with having an
+    account — there is nothing to be granted.
+</p>
+<p style="margin:0 0 8px;">
+    Every screen below sits behind <strong>{{ base_url|e }}</strong>. You normally
+    follow links rather than typing addresses, but they are listed so you can go
+    straight to a page — or name one exactly when asking for help.
+</p>
+<ul style="margin:0 0 12px; padding-left:20px;">
+    <li><a href="{{ base_url|e('html_attr') }}">{{ base_url|e }}</a> — Community: search, folders and articles</li>
+    <li><a href="{{ base_url|e('html_attr') }}/write">{{ base_url|e }}/write</a> — a new article</li>
+    <li><a href="{{ base_url|e('html_attr') }}/categories">{{ base_url|e }}/categories</a> — your private folders, and the ones shared with you</li>
+    <li><a href="{{ base_url|e('html_attr') }}/editcategory">{{ base_url|e }}/editcategory</a> — a new private folder</li>
+</ul>

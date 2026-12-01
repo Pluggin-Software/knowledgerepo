@@ -1,0 +1,35 @@
+{# A folder opened in place in List (3.12.0): its own rows, indented one level
+   deeper than the row that asked (ajax_folder_rows()). Bare <tr>s: the script
+   puts them straight after that row. Autoescaped (the module's config.php). #}
+{% for f in subfolders %}
+    <tr class="krepo-folder-row krepo-drop krepo-in-place" data-folder="{{ f.mdsg_krepo_cats_id }}" data-depth="{{ depth }}" style="--krepo-depth: {{ depth }}">
+        <td>
+            <span class="krepo-name">
+                <span class="krepo-twisty-gap" aria-hidden="true"></span>
+                <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>
+                <a class="krepo-item-title" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}">{{ f.title|e }}</a>
+            </span>
+        </td>
+        <td class="krepo-muted">{{ f.item_count }} item{{ f.item_count == 1 ? '' : 's' }}</td>
+        <td class="krepo-muted">Folder</td>
+        <td></td>
+    </tr>
+{% endfor %}
+{% for row in rows %}
+    <tr class="krepo-in-place{% if row.is_private %} is-private{% endif %}" draggable="true" data-article="{{ row.mdsg_krepo_id }}" data-depth="{{ depth }}" style="--krepo-depth: {{ depth }}">
+        <td>
+            <span class="krepo-name">
+                <span class="krepo-twisty-gap" aria-hidden="true"></span>
+                <span class="krepo-doc-icon" aria-hidden="true"></span>
+                <a class="krepo-item-title" href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}">{{ row.title|e }}</a>
+            </span>
+        </td>
+        <td class="krepo-muted">{{ row.author|e }}</td>
+        <td class="krepo-when">{% if row.touched %}{{ row.touched|date('j M Y') }}{% endif %}</td>
+        <td></td>
+    </tr>
+{% else %}
+    {% if not subfolders %}
+        <tr class="krepo-in-place" data-depth="{{ depth }}" style="--krepo-depth: {{ depth }}"><td colspan="4" class="krepo-muted krepo-name">Empty</td></tr>
+    {% endif %}
+{% endfor %}

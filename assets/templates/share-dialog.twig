@@ -1,0 +1,216 @@
+{# The Share dialog (3.15.0), the body of the modal ajax_share_dialog() answers.
+   share_dialog() wraps it in the es_ajax_submit form (useclass, usemethod =
+   submit_share, target, target_id, csrf token), so nothing here is a <form>.
+   The behavior (Add, ✕, the access warning, Notify) is javascript.js,
+   delegated from document on .krepo-share. Copy link (.krepo-copy-link) is
+   the same handler the article page's own Copy link uses for whoever cannot
+   share (3.15.0), delegated from document with no ancestor to scope it to.
+
+   Each grant is a row posting grant[user:12] / grant[role:5] = viewer|editor;
+   a row taken out of the page posts nothing, which removes that grant. The
+   pickers post nothing themselves (no name): the script turns a pick into a
+   row. Autoescaped (the module's config.php); people_picker and role_picker
+   are built in PHP and print |raw.
+
+   Outside guests (3.16.0), where can_invite: each is a .krepo-share-guest
+   row (never .krepo-share-row, so the grant logic and the Everyone warning
+   leave them alone). A saved guest posts guest_renew[ID] = days when a
+   period is chosen, and ✕ adds guest_revoke[] = ID; an invitation not yet
+   saved posts guest_invite[N][email] / [days].
+
+   The open link (3.17.0), where link_offered: "Anyone with the link" under
+   General access. Only an admin (link_can_change) gets the switch, which
+   posts link_field = 1 always and link_on = 1 while ticked, with link_days,
+   link_password (read only when the link is turned on or a new one made, so
+   autofill cannot replace a link), link_password_clear and link_new (set by
+   "Make a new link" once confirmed in the dialog: no native confirm). Anyone
+   else who manages it reads its state. #}
+<div class="krepo-share" data-target="{{ target }}" data-id="{{ id }}" data-url="{{ url }}"
+     data-role-counts="{{ role_counts|json_encode }}">
+    <h3 class="krepo-share-title">Share &ldquo;{{ title }}&rdquo;</h3>
+
+    {% if error %}
+        <p class="krepo-share-error" role="alert">{{ error }}</p>
+    {% endif %}
+    {% if notice %}
+        <p class="krepo-share-notice" role="status">{{ notice }}</p>
+    {% endif %}
+
+    <h4 class="krepo-share-heading">People with access</h4>
+    <ul class="krepo-share-rows">
+        {% if owner %}
+            <li class="krepo-share-owner">
+                <span class="krepo-share-name">{{ owner.name }}</span>
+                {% if owner.email %}<span class="krepo-share-email">{{ owner.email }}</span>{% endif %}
+                <span class="krepo-share-level">Owner</span>
+            </li>
+        {% endif %}
+        {% for row in rows %}
+            <li class="krepo-share-row" data-key="{{ row.key }}" data-kind="{{ row.kind }}">
+                <span class="krepo-share-name">{{ row.name }}</span>
+                {% if row.email %}<span class="krepo-share-email">{{ row.email }}</span>{% endif %}
+                <select name="grant[{{ row.key }}]" class="form form-select krepo-share-select" aria-label="Access for {{ row.name }}">
+                    <option value="viewer"{% if row.level == 'viewer' %} selected{% endif %}>Viewer</option>
+                    <option value="editor"{% if row.level == 'editor' %} selected{% endif %}>Editor</option>
+                </select>
+                <button type="button" class="krepo-share-remove" aria-label="Remove {{ row.name }}">&times;</button>
+            </li>
+        {% endfor %}
+        {% for guest in guests %}
+            <li class="krepo-share-guest{% if guest.expired %} is-expired{% endif %}{% if guest.inactive %} is-inactive{% endif %}" data-guest-id="{{ guest.id }}">
+                <span class="krepo-share-name">{{ guest.email }}</span>
+                <span class="krepo-share-email krepo-share-guest-status">Guest · view only · {{ guest.until }} · {{ guest.opened }}</span>
+                <select name="guest_renew[{{ guest.id }}]" class="form form-select krepo-share-select krepo-share-renew" aria-label="Renew {{ guest.email }}">
+                    <option value="">{{ guest.expired or guest.inactive ? 'Renew…' : 'Keep expiry' }}</option>
+                    {% for choice in expiry_choices %}
+                        <option value="{{ choice.days }}">Renew for {{ choice.label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="krepo-share-guest-revoke" data-guest-id="{{ guest.id }}" aria-label="Remove {{ guest.email }}">&times;</button>
+            </li>
+        {% endfor %}
+        {% for invite in pending %}
+            <li class="krepo-share-guest is-pending" data-email="{{ invite.email }}">
+                <span class="krepo-share-name">{{ invite.email }}</span>
+                <span class="krepo-share-email">Guest · view only · {{ invite.label }} · invited when you save</span>
+                <input type="hidden" name="guest_invite[{{ loop.index0 }}][email]" value="{{ invite.email }}">
+                <input type="hidden" name="guest_invite[{{ loop.index0 }}][days]" value="{{ invite.days }}">
+                <button type="button" class="krepo-share-remove" aria-label="Remove {{ invite.email }}">&times;</button>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if can_add %}
+        <div class="krepo-share-add">
+            <div class="krepo-share-add-people">
+                {{ people_picker|raw }}
+                <button type="button" class="btn btn-default krepo-share-add-btn" data-kind="user">Add</button>
+            </div>
+            <div class="krepo-share-add-roles">
+                {{ role_picker|raw }}
+                <button type="button" class="btn btn-default krepo-share-add-btn" data-kind="role">Add</button>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if can_invite %}
+        <div class="krepo-share-invite" data-max="{{ invite_max }}">
+            <label for="krepo-share-guest-email">Invite someone outside {{ org_name }}</label>
+            <input type="email" id="krepo-share-guest-email" name="guest_invite_email" class="form form-control krepo-share-guest-email"
+                   value="{{ invite_email }}" placeholder="name@partner.org" autocomplete="off" maxlength="254">
+            <select name="guest_invite_days" class="form form-select krepo-share-guest-days" aria-label="Invitation lasts">
+                {% for choice in expiry_choices %}
+                    <option value="{{ choice.days }}"{% if choice.days == invite_days %} selected{% endif %}>{{ choice.label }}</option>
+                {% endfor %}
+            </select>
+            <button type="button" class="btn btn-default krepo-share-invite-btn">Add</button>
+            <p class="krepo-share-invite-help">A guest can read {{ target == 'article' ? 'this article' : 'the articles in this folder' }}, nothing else, and is emailed a link of their own.</p>
+            {% if target == 'folder' %}
+                <p class="krepo-share-invite-subfolder-note">Guests see the articles filed directly in this folder — not its subfolders. Share a subfolder separately if they need it.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <h4 class="krepo-share-heading">General access</h4>
+    {% if target == 'article' %}
+        <select name="access" class="form form-select krepo-share-access" aria-label="General access">
+            <option value="private"{% if access == 'private' %} selected{% endif %}>Only people added</option>
+            <option value="everyone"{% if access == 'everyone' %} selected{% endif %}>Everyone at {{ org_name }}</option>
+        </select>
+        {# the script fills in who would go and shows it while Everyone is chosen #}
+        <p class="krepo-share-warning" role="status" hidden>Everyone at {{ org_name }} will be able to read it, and <span class="krepo-share-warning-who">the people and roles added</span> will be removed.</p>
+    {% else %}
+        <p class="krepo-share-access-text">{{ access_text }}</p>
+    {% endif %}
+
+    {% if link_offered %}
+        <div class="krepo-share-public{% if link_on %} is-on{% endif %}">
+            {% set link_copy %}
+                {% if link_url %}
+                    <button type="button" class="btn btn-default krepo-copy-link" data-url="{{ link_url }}" data-label="Copy public link">
+                        <i class="fa fa-globe" aria-hidden="true"></i> <span class="krepo-copy-link-label">Copy public link</span>
+                    </button>
+                {% else %}
+                    <p class="krepo-share-public-help">This server can’t show this link again. Make a new link to copy one.</p>
+                {% endif %}
+            {% endset %}
+
+            {% if link_can_change %}
+                <input type="hidden" name="link_field" value="1">
+                <input type="hidden" name="link_new" value="" class="krepo-share-link-new">
+                <label class="krepo-share-public-switch">
+                    <input type="checkbox" name="link_on" value="1" class="krepo-share-link-on"{% if link_on %} checked{% endif %}>
+                    Anyone with the link
+                </label>
+                <p class="krepo-share-public-off"{% if link_on %} hidden{% endif %}>Only people with access can open it.{% if link_on %} Save to turn the public link off; it stops working.{% endif %}</p>
+                <div class="krepo-share-public-settings"{% if not link_on %} hidden{% endif %}>
+                    {% if link_on %}
+                        <div class="krepo-share-public-live">
+                            <p class="krepo-share-public-row">
+                                <i class="fa fa-globe" aria-hidden="true"></i>
+                                Anyone with the link can view · expires {{ link_until }} · password: {{ link_password ? 'yes' : 'no' }} · {{ link_opened }}
+                            </p>
+                            {{ link_copy }}
+                            <button type="button" class="btn btn-default krepo-share-link-renew">Make a new link</button>
+                        </div>
+                        <p class="krepo-share-public-confirm" role="alert" hidden>
+                            The old link will stop working.
+                            <button type="button" class="btn btn-sm btn-primary krepo-share-link-renew-go">Make a new link</button>
+                            <button type="button" class="btn btn-sm btn-default krepo-share-link-renew-cancel">Cancel</button>
+                        </p>
+                    {% endif %}
+                    <div class="krepo-share-public-fields">
+                        <label>{{ link_on ? 'Change how long it lasts' : 'Link lasts' }}
+                            <select name="link_days" class="form form-select krepo-share-link-days">
+                                {% if link_on %}<option value="">Keep expiry</option>{% endif %}
+                                {% for choice in link_expiry_choices %}
+                                    <option value="{{ choice.days }}"{% if not link_on and choice.days == link_days %} selected{% endif %}>{{ choice.label }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>{{ link_on ? 'New password' : 'Password' }}
+                            <input type="password" name="link_password" class="form form-control krepo-share-link-password"
+                                   autocomplete="new-password" minlength="{{ link_password_min }}" maxlength="{{ link_password_max }}"
+                                   placeholder="{{ link_on ? 'Only for a new link' : 'Leave blank for no password' }}">
+                        </label>
+                    </div>
+                    {% if link_on and link_password %}
+                        <label class="krepo-share-public-clear">
+                            <input type="checkbox" name="link_password_clear" value="1"> Remove the password (makes a new link)
+                        </label>
+                    {% endif %}
+                    <p class="krepo-share-public-help">
+                        {% if link_on %}
+                            To change the password, type a new one and make a new link; the old link stops working. A new link keeps the current password otherwise.
+                        {% else %}
+                            Anyone who has the link can read {{ target == 'article' ? 'this article' : 'the articles filed directly in this folder' }} without signing in, view only, until it expires. A password is never part of the link: send it separately.
+                        {% endif %}
+                    </p>
+                </div>
+            {% elseif link_on %}
+                <p class="krepo-share-public-state">An admin has turned on a public link — expires {{ link_until }}</p>
+                <div class="krepo-share-public-live">{{ link_copy }}</div>
+            {% else %}
+                <p class="krepo-share-public-state">Only people with access can open it.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if can_add or can_invite %}
+        {# shown, and ticked, only once a row is added in this dialog: there is
+           nobody new to tell before that, and a hidden tick would still post.
+           An invitation is always emailed (it carries the guest's link), so
+           with only guests added the note shows without the tick #}
+        <div class="krepo-share-notify"{% if not pending %} hidden{% endif %}>
+            <label class="krepo-share-notify-people" hidden><input type="checkbox" name="notify" value="1" class="krepo-share-notify-box"> Notify people</label>
+            <span class="krepo-share-count" aria-live="polite"></span>
+            <textarea name="note" class="form form-control" rows="2" maxlength="{{ note_max }}" placeholder="Add a note (optional)" aria-label="Add a note (optional)"></textarea>
+        </div>
+    {% endif %}
+
+    <p class="krepo-share-link">
+        <button type="button" class="btn btn-default krepo-copy-link" data-url="{{ url }}">
+            <i class="fa fa-link" aria-hidden="true"></i> <span class="krepo-copy-link-label">Copy link</span>
+        </button>
+    </p>
+</div>

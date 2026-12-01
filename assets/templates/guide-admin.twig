@@ -1,0 +1,131 @@
+{# Guide partial: looking after the shelf. Goes to [Knowledge Repo] Admin.
+   See KnowledgeRepo::guide_html(). #}
+<h3 style="margin:24px 0 8px; font-size:16px;">Looking after the repo</h3>
+
+<p style="margin:0 0 12px;">
+    Your role adds three things: you can edit or remove anybody's
+    <strong>public</strong> article, you can change who an article belongs to,
+    and you decide what the community folders are.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Setting the author.</strong>
+    Both the new-article form and the edit form give you an <em>Author</em> field
+    that nobody else sees. On an existing article it fixes a byline that is
+    simply wrong — someone wrote it in another person's account, or the owner has
+    left and it needs a keeper who can still maintain it. On a new one it lets
+    you write something up on a colleague's behalf and have it belong to them
+    from the start.
+</p>
+
+<p style="margin:0 0 12px;">
+    Handing an article over gives the new author the right to edit it, share it
+    and remove it, and takes those rights away from the old one, unless they are
+    an administrator too. Reassigning is not treated as rewriting: if you change
+    nothing but the author, the article does not start claiming it was revised
+    that day.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    One combination to be deliberate about: an article that is both private and
+    somebody else's is theirs. Unless it is shared with you, you will not be
+    able to open it again once you save. You are told at the time rather than
+    left to discover it.
+</p>
+
+<p style="margin:0 0 12px;"><strong>Outside guests.</strong>
+    On a public article you can also invite people outside {{ org_name }} to read it;
+    the invitation works only while the article stays public and you keep this
+    role. The author can always invite guests to their own articles.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Community folders.</strong>
+    <a href="{{ base_url|e('html_attr') }}/categories">{{ base_url|e }}/categories</a>
+    is where they are added and removed, under <em>Community folders</em>.
+    Everyone sees them, and only you can create them, which keeps the list short
+    and Community usable. The cost is that somebody writing an article that fits
+    nowhere has to ask, so it is worth acting on those requests rather than
+    letting articles pile up uncategorized.
+</p>
+
+<p style="margin:0 0 12px;">
+    Removing a community folder moves what was in it up a level — its folders, and
+    its articles, which are filed in the folder above (and stay wherever else
+    they are) — so a folder that has stopped earning its place can go without
+    anything being lost. The count beside each one includes
+    private articles you cannot read; it is a number, not a list, so it tells you
+    nothing about them.
+</p>
+
+<p style="margin:0 0 12px;">
+    The same page also shows everyone their <em>private</em> folders. Those
+    belong to whoever made them: you do not see anybody else's unless it has
+    been shared with you, and your role does not let you rename, share or remove
+    them.
+</p>
+
+<p style="margin:0 0 8px;"><strong>What the role does not give you.</strong>
+    Private articles are not yours to read, edit or remove unless their author
+    has shared them with you, and this role makes no difference to that. They
+    are absent from your lists and from your searches, and their addresses lead
+    nowhere for you — you cannot tell that a given private article exists at
+    all. That is deliberate: a half-visible "you may not read this" would invite
+    exactly the guessing the setting exists to prevent.
+</p>
+
+<p style="margin:0 0 12px;">
+    If an author does share a private article with you, you have exactly what
+    they gave you, read or edit, and no more: the author field, its privacy, its
+    filing, its sharing and its removal stay with them, the same as for anybody
+    else it is shared with.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    <em>My Personal Articles</em> is managed by the system rather than by you.
+    It cannot be renamed or removed, and it holds different articles for every
+    person looking at it — their own. The count you see beside it is yours, not
+    a total.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Shared outside</h3>
+
+<p style="margin:0 0 8px;">
+    <a href="{{ base_url|e('html_attr') }}/categories">{{ base_url|e }}/categories</a>
+    has a <em>Shared outside</em> link for one place to see every outside
+    guest and every open link across the whole repo, not just one article at
+    a time: what is shared and what kind (an invited guest's address, or
+    <em>Anyone with the link</em>), who made it, when it stops working and
+    whether it has been opened yet. An <em>inactive</em> label means its
+    creator could no longer make it today — handed the article to someone
+    else, lost the admin role an open link needs, or made its folder
+    private again — so it is already closed, not merely about to be.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Revoke</strong>, in a row's <strong>&hellip;</strong>
+    menu, withdraws that one share immediately; its next click finds nothing.
+    It is re-checked when you press it, so revoking something somebody else
+    already withdrew just says so rather than failing oddly. <em>Show expired
+    and revoked (last 90 days)</em> is the same list without the live filter,
+    for when you need to confirm something really did stop working.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    Nothing here needs tidying by hand. Every night, a link whose creator can
+    no longer vouch for it is withdrawn on its own — so it cannot quietly
+    start working again if the role or the ownership comes back. An expired
+    link stops letting anyone in the moment it expires; what the nightly run
+    clears is the address itself, so <strong>Copy public link</strong> cannot
+    recover it any longer — that takes until the next night's maintenance,
+    not right away. Anything withdrawn or expired for more than 90 days, with
+    its record of who opened it, is swept away then too. A password-protected
+    link locks itself for everyone for 15 minutes after ten wrong guesses;
+    that is automatic as well, and shows up here as a link that simply stops
+    answering for a while, not as anything revoked.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    Removing an article or folder withdraws its open link for good — restoring
+    it from <em>Removed</em> does not bring the link back; make a new one.
+    Its named-guest invitations are different: they are not swept by removal,
+    so they start working again on their own if the article or folder is
+    restored.
+</p>

@@ -1,0 +1,89 @@
+{# shared-outside-table.twig — the shared-outside rows, and the pager
+   (3.17.0, Task 3). A FRAGMENT, rendered two ways from one path: on the
+   page load, and again through ajax_sharedoutside_table() for every live
+   search, sort and page turn, and by submit_revoke_external() so the row
+   leaves in place rather than waiting for a reload. Headers, pager and
+   count come from estuaries\ListView. Autoescaped (the module's config.php).
+
+   'views'/'creator'/'inactive' etc. are plain values PHP has already built;
+   nothing here is markup from a reader. #}
+
+{% if notice %}
+    <div class="alert alert-{{ notice_kind|e('html_attr') }} es_list_notice">{{ notice|e }}</div>
+{% endif %}
+
+<div class="es_list_head">{{ list.count|raw }}</div>
+
+{% if total == 0 %}
+    <p class="krepo-empty">
+        {% if dead %}
+            Nothing was withdrawn or expired in the last 90 days.
+        {% else %}
+            Nothing is shared outside {{ org_name }} right now.
+        {% endif %}
+    </p>
+{% else %}
+    <table class="table es_list_table krepo-cat-table krepo-share-outside-table">
+        <thead>
+            <tr>
+                {{ list.th.what|raw }}
+                {{ list.th.kind|raw }}
+                {{ list.th.creator|raw }}
+                {{ list.th.expires|raw }}
+                {{ list.th.opened|raw }}
+                <th class="screen-reader">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr class="{% if row.inactive %}krepo-share-inactive{% endif %}">
+                    <td>
+                        {% if row.href %}
+                            <a href="{{ row.href|e('html_attr') }}">{{ row.title|e }}</a>
+                        {% else %}
+                            <span class="krepo-muted">{{ row.title|e }}</span>
+                        {% endif %}
+                        <span class="krepo-muted">({{ row.what|e }})</span>
+                        {% if row.inactive %}
+                            <span class="krepo-system krepo-share-inactive-badge" title="{{ row.kind == 'link' ? 'The admin who made this link no longer has that role, or no longer manages this' : 'The person who invited this guest no longer manages this' }}">inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.kind == 'link' %}<i class="fa fa-globe" aria-hidden="true"></i>{% endif %}
+                        {{ row.kind_label|e }}
+                    </td>
+                    <td class="krepo-muted">{{ row.creator|e }}</td>
+                    <td class="krepo-when">{{ row.expires_at ? row.expires_at|date('j M Y') : '' }}{% if row.revoked %} <span class="krepo-muted">(revoked)</span>{% endif %}</td>
+                    <td class="krepo-muted">
+                        {% if row.last_used %}{{ row.last_used|date('j M Y') }}{% else %}never{% endif %}
+                        {% if row.views %} &middot; {{ row.views }} view{{ row.views == 1 ? '' : 's' }}{% endif %}
+                    </td>
+                    <td class="krepo-share-actions">
+                        {% if not row.revoked %}
+                            <details class="krepo-menu">
+                                <summary class="btn btn-sm krepo-btn-quiet" aria-label="Actions for {{ row.title|e('html_attr') }}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                                <div class="krepo-menu-body krepo-menu-left">
+                                    <button type="button" class="btn btn-sm btn-danger html_element_post onclick"
+                                            data-useclass="{{ classname|e('html_attr') }}"
+                                            data-usemethod="submit_revoke_external"
+                                            data-targetdiv="{{ targetdiv|e('html_attr') }}"
+                                            data-external_id="{{ row.id }}"
+                                            data-sort="{{ sort|e('html_attr') }}"
+                                            data-dir="{{ dir|e('html_attr') }}"
+                                            data-page="{{ page }}"
+                                            data-q="{{ q|e('html_attr') }}"
+                                            data-dead="{{ dead ? '1' : '0' }}"
+                                            data-action="ajax"
+                                            data-confirm="Revoke this share of “{{ row.title|e('html_attr') }}”? Whoever has it loses access on the next click.">
+                                        Revoke
+                                    </button>
+                                </div>
+                            </details>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {{ list.pager|raw }}
+{% endif %}

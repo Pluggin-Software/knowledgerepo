@@ -1,0 +1,17 @@
+{# The folders a search found (3.13.0), rendered alone by folder_hits_html()
+   and printed above the article results by content-list.twig and
+   content-folder.twig, so folders and articles are never one list. A hit is a
+   drop target like any folder. Autoescaped (the module's config.php). #}
+<section class="krepo-folder-hits" aria-label="Folders">
+    <h2 class="krepo-section-title">Folders</h2>
+    <ul class="krepo-hit-list">
+        {% for f in hits %}
+            <li class="krepo-hit krepo-drop{% if f.is_private %} is-private{% endif %}" data-folder="{{ f.mdsg_krepo_cats_id }}">
+                <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>
+                <a class="krepo-item-title" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}">{{ f.title|e }}</a>
+                <span class="krepo-hit-meta">{% if f.where %}in {{ f.where|e }} · {% endif %}{{ f.item_count }} item{{ f.item_count == 1 ? '' : 's' }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if more %}<p class="krepo-muted krepo-hit-more">and {{ more }} more folder{{ more == 1 ? '' : 's' }}. Add a word to narrow it down.</p>{% endif %}
+</section>

@@ -1,0 +1,53 @@
+{# Widget rows: search results, or — with `recent` set — the initial view of the
+   articles most recently written or revised. Titles only — the author that
+   content-list.twig shows is more than a dashboard column can hold. The private
+   badge stays, because knowing an answer is your own note rather than a shared
+   article is worth the space. The initial view adds whether the article is new
+   or edited, and when, since that is the reason it is listed. #}
+{# a search's matching folders, above the articles and apart from them
+   (3.13.1): a few, then a link to the full search on the shelf #}
+{% if folders %}
+    <div class="krepo-widget-folders">
+        <div class="krepo-widget-caption">Folders</div>
+        <ul class="krepo-list krepo-widget-list">
+            {% for f in folders %}
+                <li class="krepo-item{% if f.is_private %} is-private{% endif %}">
+                    <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span><a class="krepo-item-title" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}">{{ f.title|e }}</a>
+                    {% if f.where %}<div class="krepo-widget-when">in {{ f.where|e }}</div>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% if more_folders %}<a class="krepo-widget-more" href="{{ links.index|e('html_attr') }}?q={{ q|e('url') }}">{{ more_folders }} more folder{{ more_folders == 1 ? '' : 's' }}</a>{% endif %}
+    {% if rows %}<div class="krepo-widget-caption">Articles</div>{% endif %}
+{% endif %}
+{% if rows %}
+    {% if recent %}
+        <div class="krepo-widget-caption">Recently added or edited</div>
+    {% endif %}
+    <ul class="krepo-list krepo-widget-list">
+        {% for row in rows %}
+            <li class="krepo-item{% if row.is_private %} is-private{% endif %}">
+                <a class="krepo-item-title"
+                   href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}{{ frag|e('html_attr') }}">{{ row.title|e }}</a>
+                {% if row.is_private %}
+                    {% if row.is_mine %}
+                        <span class="krepo-private" title="Only you and the people you share it with can see this article">Private</span>
+                    {% else %}
+                        <span class="krepo-private" title="A private article its author has shared with you">Shared</span>
+                    {% endif %}
+                {% endif %}
+                {% if row.import_unchecked and row.is_mine %}<span class="krepo-imported" title="Imported from {{ row.imported_from|e('html_attr') }}, not checked yet">Imported</span>{% endif %}
+                {% if recent and row.touched %}
+                    <div class="krepo-widget-when">
+                        {{ row.is_edited ? 'Edited' : 'New' }} {{ row.touched|date('M j, Y') }}
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% elseif folders %}
+    <div class="krepo-empty">No articles matched that, only the folders above.</div>
+{% else %}
+    <div class="krepo-empty">Nothing matched that. Try fewer words, or part of a title.</div>
+{% endif %}

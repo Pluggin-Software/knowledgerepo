@@ -1,0 +1,275 @@
+{# One folder (3.12.0), as a FRAGMENT like content-list.twig: rendered by the
+   page and by every live search, sort and page, so the two always agree.
+
+   The bar: the path (each part a link), the count, the view switch, "New
+   folder here" and "Move to…". Then the folder in the reader's view — List,
+   Icons, Columns or Stacks. A search or a tag always shows List (results are a
+   list, with match fragments). Subfolders come first, on page 1, and never
+   while searching. Autoescaped (the module's config.php). #}
+<div class="es_list_head krepo-folder-bar" data-folder="{{ cat_id }}">
+    <nav class="krepo-crumbs" aria-label="Folder path">
+        <a href="{{ links.index|e('html_attr') }}">All articles</a>
+        {% for step in path %}
+            <span class="krepo-path-sep" aria-hidden="true">›</span>
+            {% if loop.last %}
+                <strong aria-current="page">{% if step.is_private %}<i class="fa fa-lock krepo-lock" aria-hidden="true"></i> {% endif %}{{ step.title|e }}</strong>
+            {% else %}
+                <a href="{{ links.index|e('html_attr') }}?cat={{ step.mdsg_krepo_cats_id }}" class="krepo-drop" data-folder="{{ step.mdsg_krepo_cats_id }}">{{ step.title|e }}</a>
+            {% endif %}
+        {% endfor %}
+    </nav>
+    {{ list.count|raw }}
+
+    <div class="krepo-folder-tools">
+        {% if not searched and not tag %}
+            <div class="krepo-views" role="group" aria-label="View">
+                {% for v in views %}
+                    <button type="button" class="krepo-view{% if v == view %} on{% endif %}" data-view="{{ v }}"
+                            data-useclass="{{ classname|e('html_attr') }}" aria-pressed="{{ v == view ? 'true' : 'false' }}"
+                            title="{{ v|capitalize }} view">
+                        <i class="fa {{ {'list': 'fa-list', 'icons': 'fa-grip', 'columns': 'fa-table-columns', 'stacks': 'fa-layer-group'}[v] }}" aria-hidden="true"></i>
+                        <span class="krepo-view-name">{{ v|capitalize }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {# who may open this private folder: the Share dialog (3.15.0), for its
+           owner. A shelf folder is everybody's and has no grants to edit #}
+        {% if can_share %}
+            <button type="button" class="btn btn-sm krepo-btn-quiet es_ajax_modal krepo-share-open"
+                    data-useclass="{{ classname|e('html_attr') }}" data-usemethod="ajax_share_dialog"
+                    data-target="folder" data-target_id="{{ cat_id }}"
+                    data-loading="Loading sharing…">
+                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+            </button>
+        {% endif %}
+
+        {# a reader of this private folder may copy its live open link (3.17.0);
+           its owner copies it from the Share dialog #}
+        {% if folder_link and not can_share %}
+            <button type="button" class="btn btn-sm krepo-btn-quiet krepo-copy-link" data-url="{{ folder_link|e('html_attr') }}" data-label="Copy public link">
+                <i class="fa fa-globe" aria-hidden="true"></i> <span class="krepo-copy-link-label">Copy public link</span>
+            </button>
+        {% endif %}
+
+        {# a new folder right here, inside this one (ajax_new_folder()) #}
+        {% if new_folder %}
+            <details class="krepo-menu">
+                <summary class="btn btn-sm krepo-btn-quiet"><i class="fa fa-folder-plus" aria-hidden="true"></i> New folder</summary>
+                <div class="krepo-menu-body krepo-new-folder">
+                    <label for="krepo_new_here">New folder in “{{ folder.title|e }}”</label>
+                    <input type="text" id="krepo_new_here" class="form form-control krepo-new-name" maxlength="200" placeholder="Name" autocomplete="off">
+                    <button type="button" class="btn btn-sm btn-primary krepo-new-go" data-parent="{{ cat_id }}">Create</button>
+                </div>
+            </details>
+        {% endif %}
+
+        {# the non-drag way to move this folder: phones, keyboards, a missed drop #}
+        {% if move_places %}
+            <details class="krepo-menu">
+                <summary class="btn btn-sm krepo-btn-quiet"><i class="fa fa-arrow-right-to-bracket" aria-hidden="true"></i> Move to…</summary>
+                <div class="krepo-menu-body">
+                    <label for="krepo_move_to">Move “{{ folder.title|e }}” into</label>
+                    <select id="krepo_move_to" class="form form-control">
+                        {% for p in move_places %}
+                            <option value="{{ p.id }}"{% if p.id == parent_id %} selected{% endif %}>{% if p.depth > 0 %}{% for i in 1..p.depth %}— {% endfor %}{% endif %}{{ p.title|e }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-sm btn-primary krepo-move-go" data-folder="{{ cat_id }}" data-useclass="{{ classname|e('html_attr') }}">Move</button>
+                </div>
+            </details>
+        {% endif %}
+    </div>
+</div>
+
+{# "Move to…" for an article (3.12.4): the places, once for the page; every
+   article's ⋯ button opens them (javascript.js). Only folders the reader may
+   file in, this one left out. #}
+{% if file_places %}
+    <template id="krepo_file_places" data-from="{{ cat_id }}">
+        {% for p in file_places %}<option value="{{ p.id }}">{% if p.depth > 0 %}{% for i in 1..p.depth %}— {% endfor %}{% endif %}{{ p.title|e }}{% if p.is_private %} (private){% endif %}</option>{% endfor %}
+    </template>
+{% endif %}
+
+{# a search's matching folders below this one, apart from the articles (3.13.0) #}
+{% if folder_hits %}
+    {{ folder_hits|raw }}
+    <h2 class="krepo-section-title krepo-hits-articles">Articles</h2>
+{% endif %}
+
+{% set nothing_here = not subfolders and not rows %}
+
+{% if nothing_here %}
+    <div class="krepo-empty">
+        {% if searched and folder_hits %}No articles in this folder or the folders inside it matched that, only the folders above.
+        {% elseif searched %}Nothing in this folder or the folders inside it matched that. Try fewer words, or part of a title.
+        {% else %}This folder is empty. Drag an article here from another folder to move it (hold Option or Alt to keep it there too), or file one from its edit form.{% endif %}
+    </div>
+
+{% elseif view == 'icons' %}
+    <div class="krepo-icons">
+        {% for f in subfolders %}
+            <a class="krepo-tile krepo-drop" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}" data-folder="{{ f.mdsg_krepo_cats_id }}">
+                <span class="krepo-folder-icon big{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>
+                <span class="krepo-tile-name">{{ f.title|e }}</span>
+                <small>{{ f.item_count }} item{{ f.item_count == 1 ? '' : 's' }}</small>
+            </a>
+        {% endfor %}
+        {% for row in rows %}
+            <div class="krepo-tile-wrap">
+                <a class="krepo-tile" href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}" draggable="true" data-article="{{ row.mdsg_krepo_id }}" title="{{ row.title|e('html_attr') }}">
+                    <span class="krepo-doc-icon big" aria-hidden="true"></span>
+                    <span class="krepo-tile-name">{{ row.title|e }}</span>
+                    <small>{% if row.touched %}{{ row.touched|date('j M') }}{% endif %}{% if row.is_private %} · Private{% endif %}{% if row.import_unchecked and row.is_mine %} <span class="krepo-imported" title="Imported from {{ row.imported_from|e('html_attr') }}, not checked yet">Imported</span>{% endif %}</small>
+                </a>
+                {% if row.can_file %}<button type="button" class="krepo-move-article" data-article="{{ row.mdsg_krepo_id }}" data-title="{{ row.title|e('html_attr') }}" title="Move to…" aria-label="Move {{ row.title|e('html_attr') }} to another folder"><i class="fa fa-ellipsis" aria-hidden="true"></i></button>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+{% elseif view == 'stacks' %}
+    {% if subfolders %}
+        <div class="krepo-lane">Folders</div>
+        <div class="krepo-stacks">
+            {% for f in subfolders %}
+                <a class="krepo-stack krepo-drop{% if f.is_private %} is-private{% endif %}" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}" data-folder="{{ f.mdsg_krepo_cats_id }}"
+                   style="--krepo-sheets: {{ min(f.item_count, 3) }}">
+                    <span class="krepo-stack-sheet" aria-hidden="true"></span>
+                    <span class="krepo-stack-face">
+                        <span class="krepo-stack-title"><span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>{{ f.title|e }} <span class="krepo-stack-n">{{ f.item_count }}</span></span>
+                        <span class="krepo-peek">
+                            {% for t in f.peek %}<span>{{ t|e }}</span>{% endfor %}
+                        </span>
+                        {% if f.subfolder_names %}<span class="krepo-stack-more">+ {{ f.subfolder_names|length == 1 ? (f.subfolder_names|first) ~ ' folder' : f.subfolder_names|length ~ ' folders' }}</span>{% endif %}
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if rows %}
+        <div class="krepo-lane">Articles</div>
+        <div class="krepo-cards">
+            {% for row in rows %}
+                <article class="krepo-card" draggable="true" data-article="{{ row.mdsg_krepo_id }}">
+                    <h3><a href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}">{{ row.title|e }}</a>{% if row.can_file %}<button type="button" class="krepo-move-article" data-article="{{ row.mdsg_krepo_id }}" data-title="{{ row.title|e('html_attr') }}" title="Move to…" aria-label="Move {{ row.title|e('html_attr') }} to another folder"><i class="fa fa-ellipsis" aria-hidden="true"></i></button>{% endif %}</h3>
+                    {% if row.excerpt %}<p class="krepo-excerpt">{{ row.excerpt|e }}…</p>{% endif %}
+                    <div class="krepo-card-meta">
+                        <span>{{ row.author|e }}</span>{% if row.touched %}<span>· {{ row.touched|date('j M Y') }}</span>{% endif %}
+                        {% if row.is_private %}<span class="krepo-private">{{ row.is_mine ? 'Private' : 'Shared with you' }}</span>{% endif %}
+                        {% if row.import_unchecked and row.is_mine %}<span class="krepo-imported" title="Imported from {{ row.imported_from|e('html_attr') }}, not checked yet">Imported</span>{% endif %}
+                        {% for t in row.tags %}<a class="krepo-label" href="{{ links.index|e('html_attr') }}?tag={{ t.slug|e('url') }}">{{ t.name|e }}</a>{% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+{% elseif view == 'columns' %}
+    {# Finder's column view: each level's folders and articles, the folder on
+       the path marked; a whole column is a drop target for its folder #}
+    <div class="krepo-columns">
+        {% for col in columns %}
+            <ul class="krepo-col{% if col.folder %} krepo-drop{% endif %}"{% if col.folder %} data-folder="{{ col.folder }}"{% endif %}>
+                {% for f in col.folders %}
+                    <li class="{% if f.mdsg_krepo_cats_id == col.on %}on-path{% endif %}">
+                        <a class="krepo-drop" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}" data-folder="{{ f.mdsg_krepo_cats_id }}">
+                            <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>{{ f.title|e }}<span class="krepo-col-more" aria-hidden="true">›</span>
+                        </a>
+                    </li>
+                {% endfor %}
+                {% for a in col.articles %}
+                    <li><a href="{{ links.index|e('html_attr') }}?cat={{ col.folder }}&amp;preview={{ a.mdsg_krepo_id }}" draggable="true" data-article="{{ a.mdsg_krepo_id }}">
+                        <span class="krepo-doc-icon" aria-hidden="true"></span>{{ a.title|e }}{% if a.import_unchecked and a.user_id == me %} <span class="krepo-imported">Imported</span>{% endif %}</a></li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+        <ul class="krepo-col krepo-drop" data-folder="{{ cat_id }}">
+            {% for f in subfolders %}
+                <li><a class="krepo-drop" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}" data-folder="{{ f.mdsg_krepo_cats_id }}">
+                    <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>{{ f.title|e }}<span class="krepo-col-more" aria-hidden="true">›</span></a></li>
+            {% endfor %}
+            {% for row in rows %}
+                <li class="{% if preview and preview.mdsg_krepo_id == row.mdsg_krepo_id %}selected{% endif %}">
+                    <a href="{{ links.index|e('html_attr') }}?cat={{ cat_id }}&amp;preview={{ row.mdsg_krepo_id }}" draggable="true" data-article="{{ row.mdsg_krepo_id }}">
+                        <span class="krepo-doc-icon" aria-hidden="true"></span>{{ row.title|e }}</a></li>
+            {% endfor %}
+        </ul>
+        <div class="krepo-col-preview">
+            {% if preview %}
+                <span class="krepo-doc-icon big" aria-hidden="true"></span>
+                <h3>{{ preview.title|e }}</h3>
+                {% if preview.excerpt %}<p class="krepo-excerpt">{{ preview.excerpt|e }}…</p>{% endif %}
+                <dl>
+                    <dt>Author</dt><dd>{{ preview.author|e }}</dd>
+                    {% if preview.touched %}<dt>{{ preview.is_edited ? 'Edited' : 'Added' }}</dt><dd>{{ preview.touched|date('j M Y') }}</dd>{% endif %}
+                    {% if preview.folders %}<dt>Folders</dt><dd>{% for path in preview.folders %}{{ path|map(p => p.title)|join(' › ') }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+                    {% if preview.tags %}<dt>Tags</dt><dd>{{ preview.tags|map(t => t.name)|join(', ') }}</dd>{% endif %}
+                </dl>
+                <a class="btn btn-sm btn-primary" href="{{ links.article|e('html_attr') }}/{{ preview.mdsg_krepo_id }}">Open article</a>
+                {% if preview.can_file %}<button type="button" class="btn btn-sm krepo-btn-quiet krepo-move-article" data-article="{{ preview.mdsg_krepo_id }}" data-title="{{ preview.title|e('html_attr') }}"><i class="fa fa-arrow-right-to-bracket" aria-hidden="true"></i> Move to…</button>{% endif %}
+            {% else %}
+                <p class="krepo-muted">Choose an article to see it here.</p>
+            {% endif %}
+        </div>
+    </div>
+
+{% else %}
+    <table class="table es_list_table krepo-table krepo-folder-table">
+        <thead>
+            <tr>
+                {{ list.th.title|raw }}
+                {{ list.th.author|raw }}
+                {{ list.th.updated|raw }}
+                <th class="krepo-downloads-head"><span class="screen-reader">Download</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in subfolders %}
+                <tr class="krepo-folder-row krepo-drop" data-folder="{{ f.mdsg_krepo_cats_id }}" data-depth="0">
+                    <td>
+                        <span class="krepo-name">
+                            {% if f.item_count %}<button type="button" class="krepo-twisty krepo-open-in-place" aria-expanded="false" aria-label="Open {{ f.title|e('html_attr') }} here" data-useclass="{{ classname|e('html_attr') }}">▸</button>{% else %}<span class="krepo-twisty-gap" aria-hidden="true"></span>{% endif %}
+                            <span class="krepo-folder-icon{% if f.is_private %} is-private{% endif %}" aria-hidden="true"></span>
+                            <a class="krepo-item-title" href="{{ links.index|e('html_attr') }}?cat={{ f.mdsg_krepo_cats_id }}">{{ f.title|e }}</a>
+                        </span>
+                    </td>
+                    <td class="krepo-muted">{{ f.item_count }} item{{ f.item_count == 1 ? '' : 's' }}</td>
+                    <td class="krepo-muted">Folder</td>
+                    <td></td>
+                </tr>
+            {% endfor %}
+            {% for row in rows %}
+                <tr class="{% if row.is_private %}is-private{% endif %}" draggable="true" data-article="{{ row.mdsg_krepo_id }}">
+                    <td>
+                        <span class="krepo-name">
+                            <span class="krepo-twisty-gap" aria-hidden="true"></span>
+                            <span class="krepo-doc-icon" aria-hidden="true"></span>
+                            <a class="krepo-item-title" href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}{{ frag|e('html_attr') }}">{{ row.title|e }}</a>
+                        </span>
+                        {% if row.is_private %}
+                            <span class="krepo-private" title="{{ row.is_mine ? 'Only you and the people you share it with can see this article' : 'A private article its author has shared with you' }}">{{ row.is_mine ? 'Private' : 'Shared with you' }}</span>
+                        {% endif %}
+                        {% if row.import_unchecked and row.is_mine %}<span class="krepo-imported" title="Imported from {{ row.imported_from|e('html_attr') }}, not checked yet">Imported</span>{% endif %}
+                        {% if row.tags %}
+                            <div class="krepo-row-tags">
+                                {% for t in row.tags %}<a class="krepo-label" href="{{ links.index|e('html_attr') }}?tag={{ t.slug|e('url') }}">{{ t.name|e }}</a>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td class="krepo-muted">{{ row.author|e }}</td>
+                    <td class="krepo-when"{% if row.when %} title="{{ row.when|e('html_attr') }}"{% endif %}>
+                        {% if row.touched %}{{ row.is_edited ? 'Edited' : 'Added' }} {{ row.touched|date('j M Y') }}{% endif %}
+                    </td>
+                    <td class="krepo-downloads">
+                        <a href="{{ links.docx|e('html_attr') }}/{{ row.mdsg_krepo_id }}" title="Download as Word" aria-label="Download {{ row.title|e('html_attr') }} as Word"><i class="fa fa-file-word" aria-hidden="true"></i></a>
+                        <a href="{{ links.pdf|e('html_attr') }}/{{ row.mdsg_krepo_id }}" title="Download as PDF" aria-label="Download {{ row.title|e('html_attr') }} as PDF"><i class="fa fa-file-pdf" aria-hidden="true"></i></a>
+                        {% if row.can_file %}<button type="button" class="krepo-move-article" data-article="{{ row.mdsg_krepo_id }}" data-title="{{ row.title|e('html_attr') }}" title="Move to…" aria-label="Move {{ row.title|e('html_attr') }} to another folder"><i class="fa fa-ellipsis" aria-hidden="true"></i></button>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+{{ list.pager|raw }}

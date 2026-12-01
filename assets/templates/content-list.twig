@@ -1,0 +1,111 @@
+{# The article list, as a FRAGMENT: rendered by the page and again by every live
+   search, sort and page, so the two can never show different things. Headers,
+   pager and count come from estuaries\ListView. Autoescaped (the module's config.php).
+
+   'frag' is the scroll-to-text fragment for whatever was searched for, and is
+   empty when nothing was — so on the shelf these are plain article links. #}
+{# a search's matching folders, apart from the articles (3.13.0) #}
+{{ folder_hits|raw }}
+<div class="es_list_head krepo-list-head">
+    {% if heading %}<h2 class="krepo-section-title">{% if tag %}<i class="fa-solid fa-tag" aria-hidden="true"></i> {% endif %}{{ heading|e }}</h2>{% endif %}
+    {{ list.count|raw }}
+    {% if tag %}<a class="krepo-clear-tag" href="{{ links.index|e('html_attr') }}">Clear tag</a>{% endif %}
+</div>
+{% if rows %}
+    <table class="table es_list_table krepo-table">
+        <thead>
+            <tr>
+                {# "Imported, to check": tick the ones that look right, or check a row on its own #}
+                {% if imported %}
+                    <th class="krepo-tick-head"><input type="checkbox" class="krepo-tick-all" aria-label="Tick every import on this page"></th>
+                {% endif %}
+                {{ list.th.title|raw }}
+                {{ list.th.author|raw }}
+                {{ list.th.updated|raw }}
+                <th class="krepo-downloads-head"><span class="screen-reader">Download</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr class="{% if row.is_private %}is-private{% endif %}">
+                    {% if imported %}
+                        <td class="krepo-tick"><input type="checkbox" name="ids[]" value="{{ row.mdsg_krepo_id }}" form="krepo_imports" aria-label="Tick {{ row.title|e('html_attr') }}"></td>
+                    {% endif %}
+                    <td>
+                        {% if removed %}
+                            {# not readable until it is back: visibility_sql()
+                               is live articles only, so the title is not a link #}
+                            <span class="krepo-item-title">{{ row.title|e }}</span>
+                        {% else %}
+                        <a class="krepo-item-title" href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}{{ frag|e('html_attr') }}">{{ row.title|e }}</a>
+                        {% endif %}
+                        {% if row.is_private %}
+                            {% if row.is_mine %}
+                                <span class="krepo-private" title="Only you and the people you share it with can see this article">Private</span>
+                            {% else %}
+                                <span class="krepo-private" title="A private article its author has shared with you">Shared with you</span>
+                            {% endif %}
+                        {% endif %}
+                        {% if row.import_unchecked and row.is_mine %}<span class="krepo-imported" title="Imported from {{ row.imported_from|e('html_attr') }}, not checked yet">Imported</span>{% endif %}
+                        {% if row.tags %}
+                            <div class="krepo-row-tags">
+                                {% for t in row.tags %}
+                                    <a class="krepo-label" href="{{ links.index|e('html_attr') }}?tag={{ t.slug|e('url') }}">{{ t.name|e }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td class="krepo-muted">{{ row.author|e }}</td>
+                    {# the cell says the latest; the tooltip says both #}
+                    <td class="krepo-when"{% if row.when %} title="{{ row.when|e('html_attr') }}"{% endif %}>
+                        {% if row.touched %}{{ row.is_edited ? 'Edited' : 'Added' }} {{ row.touched|date('j M Y') }}{% endif %}
+                    </td>
+                    {# the same routes as the article page's buttons, and the
+                       same reader check, so a row offers nothing its title
+                       link does not #}
+                    <td class="krepo-downloads">
+                        {% if imported %}
+                            <button type="submit" class="btn btn-sm btn-success krepo-row-check" name="only" value="{{ row.mdsg_krepo_id }}" form="krepo_imports"
+                                    title="Looks right: mark {{ row.title|e('html_attr') }} as checked without opening it"><i class="fa-solid fa-check" aria-hidden="true"></i><span class="screen-reader"> Looks right</span></button>
+                        {% elseif removed %}
+                            <form method="post" action="" class="krepo-undelete">
+                                {{ csrf_field }}
+                                <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+                                <input type="hidden" name="usemethod" value="undelete_article">
+                                <input type="hidden" name="method_attribute_to_pass" value="{{ row.mdsg_krepo_id }}">
+                                <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-rotate-left" aria-hidden="true"></i> Bring back</button>
+                            </form>
+                        {% else %}
+                        <a href="{{ links.docx|e('html_attr') }}/{{ row.mdsg_krepo_id }}"
+                           title="Download as Word" aria-label="Download {{ row.title|e('html_attr') }} as Word"><i class="fa fa-file-word" aria-hidden="true"></i></a>
+                        <a href="{{ links.pdf|e('html_attr') }}/{{ row.mdsg_krepo_id }}"
+                           title="Download as PDF" aria-label="Download {{ row.title|e('html_attr') }} as PDF"><i class="fa fa-file-pdf" aria-hidden="true"></i></a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {# the ticks and row buttons above belong to this form (form="krepo_imports"),
+       which sits outside the table so the sort headers never submit it #}
+    {% if imported %}
+        <form method="post" action="" id="krepo_imports" class="krepo-import-checks">
+            {{ csrf_field }}
+            <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+            <input type="hidden" name="usemethod" value="import_checked_many">
+            <button type="submit" class="btn btn-success"><i class="fa-solid fa-check-double" aria-hidden="true"></i> Looks right for all ticked</button>
+            <span class="krepo-muted">In a shared folder, checking an import shares it too.</span>
+        </form>
+    {% endif %}
+    {{ list.pager|raw }}
+{% else %}
+    <div class="krepo-empty">
+        {% if searched and folder_hits %}
+            No articles matched that, only the folders above.
+        {% elseif searched %}
+            Nothing matched that. Try fewer words, or part of a title.
+        {% else %}
+            No articles here yet.
+        {% endif %}
+    </div>
+{% endif %}

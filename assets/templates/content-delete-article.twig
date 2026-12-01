@@ -1,0 +1,31 @@
+{# "Are you sure?" before an article goes. Reached at /delete/{id}; the form
+   posts through the framework's POST pipeline to delete_article(). #}
+<div class="krepo-confirm">
+
+    <h2>Remove this article?</h2>
+
+    <p class="krepo-confirm-what">{{ article.title|e }}</p>
+
+    <p>
+        It will stop appearing in Community for everyone. Its revisions are kept, and you can bring it back
+        from <strong>Removed</strong> in the list of folders.
+        {% if article.is_private %}
+            This is one of your private articles, so nobody else can see it in any case.
+        {% endif %}
+    </p>
+
+    <form method="post" action="">
+        {{ csrf_field }}
+        <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+        <input type="hidden" name="usemethod" value="delete_article">
+        <input type="hidden" name="method_attribute_to_pass" value="{{ article.mdsg_krepo_id }}">
+
+        <div class="krepo-form-actions">
+            <button type="submit" class="btn btn-danger">
+                <i class="fa fa-trash"></i> Yes, remove it
+            </button>
+            <a class="btn btn-default" href="{{ links.article|e('html_attr') }}/{{ article.mdsg_krepo_id }}">Cancel</a>
+        </div>
+    </form>
+
+</div>

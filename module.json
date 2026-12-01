@@ -1,0 +1,9 @@
+{
+    "name": "KnowledgeRepo",
+    "title": "Knowledge Repo",
+    "description": "A shared article shelf with folders, search, revisions, file import, and sharing with people outside the site.",
+    "author": "Kevin Bruce",
+    "version": "3.18.3",
+    "core": "2.99.0",
+    "requires": []
+}

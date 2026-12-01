@@ -1,0 +1,36 @@
+{# The invitation an outside guest gets (3.16.0), sent by
+   KnowledgeRepo::send_guest_invite(). Mailer::sendamail2() adds the theme's
+   email shell around this, so what follows is only the message body.
+
+   url carries the guest's token in its FRAGMENT (…/guest#t=…), which a
+   browser never sends to a server. This email is the only place it goes.
+
+   Autoescaped (the module's config.php): every value prints bare; the note
+   goes through nl2br, which escapes it first. #}
+<p>Hello,</p>
+
+<p>
+    <strong>{{ from_name }}</strong> has shared {{ what }} &ldquo;{{ title }}&rdquo;
+    with you from the {{ site_name }} Knowledge Repo, to read.
+</p>
+
+{% if note %}
+    <p style="border-left: 3px solid #ddd; padding-left: 12px; color: #555;">
+        {{ note|nl2br }}
+    </p>
+{% endif %}
+
+<p>
+    <a href="{{ url }}" class="btn btn-primary">{{ what == 'the folder' ? 'Open the folder' : 'Read the article' }}</a>
+</p>
+
+<p style="font-size: 13px; color: #666;">
+    If the button does not work, copy and paste this address into your browser:<br>
+    <a href="{{ url }}">{{ url }}</a>
+</p>
+
+<p style="font-size: 13px; color: #666;">
+    This link is for you; it signs you in to read this one item.
+    It works until {{ expires }}, unless {{ from_name }} withdraws it first.
+    Please do not forward it.
+</p>

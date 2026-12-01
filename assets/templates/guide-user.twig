@@ -1,0 +1,284 @@
+{# Guide partial: everyday use. Goes to everybody.
+   See KnowledgeRepo::guide_html(). #}
+<h3 style="margin:24px 0 8px; font-size:16px;">Looking something up</h3>
+
+<p style="margin:0 0 12px;">
+    <a href="{{ base_url|e('html_attr') }}">{{ base_url|e }}</a> opens Community:
+    folders down the side, articles in the middle.
+</p>
+
+<p style="margin:0 0 8px;"><strong>The search box is the quick way in.</strong>
+    Results narrow as you type — there is no button to press — and it looks
+    inside the articles as well as at their titles, so searching for a phrase you
+    half remember from the middle of one will find it. Part of a word is enough:
+    <em>licen</em> finds "License". Folders whose names match are listed
+    first, under <em>Folders</em>, apart from the articles. If nothing matches,
+    try fewer words.
+</p>
+
+<p style="margin:0 0 12px;">
+    Folders are the slower way in, for when you want to see what exists
+    rather than find one thing. An article can sit under more than one, so look
+    under whichever occurs to you first. A few entries at the top of the list
+    are yours alone: <em>My Bookmarks</em>, <em>Shared with me</em> and
+    <em>My Personal Articles</em> each appear once there is something in them.
+    A folder with a lock (<strong>&#128274;</strong>) is a private one — yours,
+    or one somebody has shared with you.
+</p>
+
+<p style="margin:0 0 12px;">
+    <strong>Bookmark</strong> on any article adds it to <em>My Bookmarks</em>,
+    for the handful you keep coming back to. Every article offers a way to
+    send someone the link: <strong>Share</strong>, for whoever can decide who
+    reads it, and <strong>Copy link</strong> for everyone else — see
+    <em>Sharing</em>, below.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Writing one</h3>
+
+<p style="margin:0 0 12px;">
+    <em>New article</em> asks for a title, the article itself, and which
+    folders it belongs under. Anything you write is yours: you can edit or
+    remove it later, and nobody else can, apart from an administrator tidying up
+    a public article and anyone you have chosen to let edit a private one.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Titles are what people search.</strong>
+    "Adobe: you don't have access to apps notice in Creative Cloud" is worth ten
+    of "Adobe problem" — write the title as the sentence someone would type when
+    they hit the thing you are describing.
+</p>
+
+<p style="margin:0 0 12px;">
+    Editing an article records the date, which is shown next to it. On
+    instructions for software that changes underneath you, knowing an article
+    was revised last month rather than five years ago is often the most useful
+    thing on the page — so revise rather than starting a second article.
+</p>
+
+<p style="margin:0 0 8px;"><strong>The Secret Field.</strong>
+    Below the article is a box for sensitive things like passwords, license keys
+    or account numbers. What you type there is encrypted before it is stored, so
+    it does not sit readable in the database or in its backups. On the page it is
+    shown as plain text, in its own box under the article.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    Encryption protects the stored copy, not the page: <em>anyone who can read the
+    article can read its Secret Field</em>. On a public article that is everyone
+    with an account. Keep a password in a private article, shared only with the
+    people who need it. Emptying the box and saving removes the secret from the
+    article, but <em>not from its history</em>: earlier revisions keep the
+    secret they had, and anyone who can edit the article can open them. To
+    retire a password, change it at its source too.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Revisions, and taking a change back</h3>
+
+<p style="margin:0 0 8px;">
+    Every save that changes an article's title, text or Secret Field keeps the
+    version before it. If you can edit an article, <strong>View revisions</strong>
+    under it opens the list from the left, newest first; click one to see the
+    article as it was then.
+</p>
+
+<p style="margin:0 0 8px;">
+    <strong>Restore as current version</strong> puts that version back. Nothing
+    is thrown away or added when you do: the list marks the restored one as
+    <em>Current</em>, and the versions that came after it stay where they are,
+    so if you went back too far you can restore one of those and roll forward
+    again. A new revision appears only when someone edits the article.
+    Revisions cannot be deleted. Privacy, sharing, folders and tags are not
+    part of a revision, so restoring never changes who can read the article.
+</p>
+
+<p style="margin:0 0 12px;">
+    <strong>Remove</strong> takes an article out of Community with its history
+    intact. Its author (or a Knowledge Repo admin, for a public one) finds it
+    under <em>Removed</em> in the list of folders, with a
+    <strong>Bring back</strong> button.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Sharing</h3>
+
+<p style="margin:0 0 8px;"><strong>Keeping something private.</strong>
+    A private article nobody has been added to is yours alone. It is not
+    hidden or restricted — it is invisible: nobody else can see it, find it
+    in a search, or reach it by guessing its address, and that includes
+    administrators. A new article starts this way, and your private articles
+    gather under <em>My Personal Articles</em>, which only ever holds your own.
+</p>
+
+<p style="margin:0 0 8px;"><strong>The Share button</strong>, on the article
+    (its author's, or an administrator's on a public one), opens who can read
+    it. Start typing a name or a role to add it, then choose <em>Viewer</em>
+    or <em>Editor</em> for each: Editor can change the title, the article and
+    the Secret Field, nothing else. A role reaches everyone who holds it,
+    including people given it later. <em>General access</em> switches between
+    <em>Only people added</em> and <em>Everyone at {{ org_name }}</em> — choosing
+    Everyone removes everyone you had added (they can all read it already),
+    and the dialog warns you before it does.
+</p>
+
+<p style="margin:0 0 12px;">
+    <strong>Notify people</strong>, ticked whenever you add someone, sends a
+    notification and an email with an optional note of your own; someone
+    reached only through a role is told in the app, not by email, since a
+    role can be most of the office. Removing someone and saving takes their
+    access away. <strong>Copy link</strong>, inside the dialog, copies the
+    article's address.
+</p>
+
+<p style="margin:0 0 12px;">
+    <strong>Someone outside {{ org_name }}.</strong> Under <em>Invite someone outside
+    {{ org_name }}</em>, type their email address, choose how long it lasts (7 days,
+    30 days, 90 days or a year) and press <em>Add</em>; you can add several
+    before you save. Each guest is emailed a link of their own that lets them
+    read that one article, or the articles in that private folder, and nothing
+    else: no Secret Field, no history, no comments, no editing. The guest row
+    shows when it expires and when they last opened it. <em>Renew</em> gives
+    it a new period from today, and <strong>&times;</strong> withdraws it the
+    moment you save. Somebody with an account here cannot be a guest; add
+    them as a person instead. If you stop being able to share the article,
+    the guests you invited lose it too.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Articles shared with you.</strong>
+    These gather under <em>Shared with me</em> and carry a <em>Shared with
+    you</em> label. If you were given Editor, the article has an <em>Edit</em>
+    button, and you can change the title, the article and the Secret Field.
+    Everything else stays with the author: who it is shared with, where it is
+    filed, whether it is private, and whether it is removed.
+</p>
+
+<p style="margin:0 0 12px;">
+    An article you can read but not share — someone else's, or one you can
+    only read or edit — has its own <strong>Copy link</strong> button in the
+    row of buttons above the article, so you can still pass along the address.
+    On a public article, <strong>Email link</strong> beside it sends the link to
+    up to 25 colleagues, each as a notification and an email, with a note if
+    you like; it gives nobody access they did not already have.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Sharing outside {{ org_name }}</h3>
+
+<p style="margin:0 0 8px;">
+    You can let somebody with no account here read one of your articles, or
+    the articles in one of your private folders. Open <strong>Share</strong>,
+    type their address under <em>Invite someone outside {{ org_name }}</em>, pick how
+    long it lasts (7 days, 30 days, 90 days or a year; 30 unless you choose)
+    and save. They get an email with a link of their own.
+</p>
+
+<p style="margin:0 0 8px;"><strong>What they see.</strong>
+    The link opens a plain page with the article's title and text, its
+    pictures, the original file if it was imported from a PDF, and your name
+    as the person who shared it. A folder opens as a list of the articles
+    filed directly in it now — not its subfolders — so file a new one there
+    and they can read it, take one out and they cannot, and share a subfolder
+    separately if they need it too. They never see the Secret Field, the history, tags, comments,
+    other articles or folders, or anybody else's name, and they cannot edit,
+    share or email anything. Every time they open it is recorded.
+</p>
+
+<p style="margin:0 0 12px;">
+    A Knowledge Repo admin can also turn on <em>Anyone with the link</em>, with
+    the same page open to anyone who has the address, optionally behind a
+    password. If one is on, you will see a <strong>Copy public link</strong>
+    button on the article or folder, so you can hand the address to someone
+    else without needing the Share dialog yourself.
+</p>
+
+<p style="margin:0 0 12px;"><strong>Renewing and withdrawing.</strong>
+    Each guest shows in the Share dialog with when it expires and when they
+    last opened it. <em>Renew</em> starts a new period from today with the
+    same link. <strong>&times;</strong> withdraws it, and their next click
+    finds nothing. A link also stops working when it expires, when the article
+    is removed, and when you can no longer share it yourself, for instance if
+    you leave. Inviting someone again sends them a new link; their old link
+    stops working. If an article you shared outside is handed to someone else
+    or made private by an admin, the outside link stops working until the new
+    owner renews it.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Folders inside folders</h3>
+<p style="margin:0 0 8px;">
+    Folders can hold other folders, as many levels deep as you like. Open a
+    folder to see the folders inside it first, then the articles filed directly
+    in it; searching while you are in a folder looks through everything below
+    it too. <em>New folder</em> makes one right where you are.
+</p>
+<p style="margin:0 0 8px;">
+    <strong>Drag to move.</strong> Drag an article onto another folder to move
+    it there; hold <em>Option</em> (Mac) or <em>Alt</em> (Windows) as you drop
+    to keep it in both. Drag a folder in the list down the side onto another
+    to put it inside. Without dragging (on a phone, say), use <em>Move to…</em>:
+    the <strong>⋯</strong> beside an article, or the button above a folder.
+    For an article it offers <em>Move</em>, or <em>Keep it here too</em> to file
+    it in both.
+</p>
+<p style="margin:0 0 8px;">
+    The buttons beside the folder's path switch between <em>List</em>,
+    <em>Icons</em>, <em>Columns</em> and <em>Stacks</em>; the one you pick is
+    remembered for you.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Importing files.</strong>
+    Drag Word (.docx), OpenDocument (.odt), RTF, plain text, Markdown (.md), saved
+    email (.eml), web page (.html) or PDF files from your computer onto a folder, or use <em>Import files…</em>,
+    and each becomes an article in that folder. They start <em>private</em> and marked
+    <em>Imported</em>, because a conversion is never perfect: open each one, fix what
+    needs it, then press <em>Looks right</em> (in a shared folder, that also shares it)
+    or save it in the editor. The file's name becomes the title, and an email's subject
+    does. Old Word files (.doc) need saving as .docx first.
+    What is lost: tables and pictures from RTF, tables, lists and pictures from
+    OpenDocument, and an email's attachments (they are listed by name).
+</p>
+
+<p style="margin:0 0 8px;"><strong>PDFs.</strong>
+    A PDF keeps no paragraphs, only text placed on a page, so its text, headings, lists and
+    pictures are pieced back together, and the PDF itself is kept and linked at the top of the
+    article. Check the layout against it. A scanned PDF has no text to read: it comes in as
+    its pictures, with the original linked.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Web pages and Google Docs.</strong>
+    A web page's pictures come with it: ones on the web are copied in, and ones saved
+    beside the page come from a <em>.zip</em>. For a Google Doc, use <em>File → Download →
+    Web page (.html, zipped)</em> and drop the .zip it gives you, or download it as .docx.
+    A lone .html cannot bring the pictures saved beside it, and says so.
+</p>
+
+<h3 style="margin:24px 0 8px; font-size:16px;">Private folders</h3>
+
+<p style="margin:0 0 8px;">
+    Anyone can keep folders of their own. Open
+    <a href="{{ base_url|e('html_attr') }}/categories">Folders</a> and choose
+    <em>New private folder</em>: give it a name, then open it and use its own
+    <em>Share</em> button — people or roles, Viewer or Editor, the same as an
+    article's.
+</p>
+
+<p style="margin:0 0 8px;"><strong>Sharing a private folder shares what is in it</strong> — the folders inside it too.
+    Everyone you share it with can read every private article filed under it,
+    so filing an article there is a way of sharing it. That is how a team keeps a
+    set of notes together without sharing each article one at a time. The
+    article form reminds you of this beside any private folder you file under.
+</p>
+
+<p style="margin:0 0 12px;">
+    Somebody you let <em>edit</em> the folder can edit the private articles in
+    it and file their own articles there, which shares them the same way.
+    Somebody who can only read it cannot file into it, so they cannot widen who
+    sees your folder. Only you can rename it, remove it, or change who it is
+    shared with, from its Share button; removing it keeps the articles and
+    simply unfiles them — anyone who could read them only through the folder
+    loses access.
+</p>
+
+<p style="margin:0 0 12px; color:#555;">
+    Private is a good place for notes you are still working out. An article only
+    you can read is the wrong place for anything a colleague might need while
+    you are away — nobody can retrieve it for them — so share it with them, or
+    with a role, instead.
+</p>

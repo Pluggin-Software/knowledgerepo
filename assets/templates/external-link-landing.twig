@@ -1,0 +1,18 @@
+{# An open link's landing page (3.17.0), /shared/link#k=TOKEN, from
+   KnowledgeRepo::rout_link(). The token is in the address's fragment, which
+   the browser never sends to the server; javascript.js reads it, clears it
+   from the address bar, puts it in the form and posts it to link_open().
+   The token field is empty here, always. #}
+<div class="krepo-outside-card">
+    <p class="krepo-outside-opening" id="krepo-link-opening">Opening the shared item…</p>
+    <noscript><p>Please turn on JavaScript to open this link.</p></noscript>
+    <p class="krepo-outside-missing" id="krepo-link-missing" hidden>
+        This link is incomplete. Ask whoever sent it for the whole link.
+    </p>
+    <form method="post" action="{{ action }}" id="krepo-link-open" class="krepo-outside-signin">
+        {{ csrf_field }}
+        <input type="hidden" name="useclass" value="{{ classname }}">
+        <input type="hidden" name="usemethod" value="link_open">
+        <input type="hidden" name="token" value="">
+    </form>
+</div>

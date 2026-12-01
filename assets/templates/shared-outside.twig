@@ -1,0 +1,53 @@
+{# shared-outside.twig — the Shared outside overview SHELL (3.17.0, Task 3):
+   [Knowledge Repo] Admin and site admins only, gated by rout_sharedoutside()
+   itself (the page's own roles are not enough — see CLAUDE.md's hardening
+   rules). Rows are shared-outside-table.twig, rendered into {{ table_html }}
+   on load and replaced in place by the live search, sort and pager
+   afterwards. The search box sits OUTSIDE the target div, which is emptied
+   and replaced on every reply. "Your organization's name" (3.18.3) is a
+   plain form, posted to submit_org_name, that reloads this page.
+
+   Autoescaped (the module's config.php). #}
+<div class="krepo-cats-admin es_list">
+
+    <p class="krepo-back"><a href="{{ links.index|e('html_attr') }}">&laquo; All articles</a></p>
+
+    <h2>Shared outside</h2>
+
+    <p class="krepo-share-note">
+        Every article or folder currently open to someone with no account here —
+        an invited guest, or anyone who has an open link. Revoking one here stops
+        it working on its next click; nightly maintenance withdraws a link whose
+        creator can no longer vouch for it, and sweeps a share once it has been
+        withdrawn or expired for 90 days.
+    </p>
+
+    <div class="krepo-cats-section krepo-org-name">
+        <h3>Your organization's name</h3>
+        <p class="krepo-share-note">
+            Used in the sharing wording, like "Everyone at Example University."
+            Leave blank to use the site's own name.
+        </p>
+        <form method="post" action="" class="krepo-org-name-form">
+            {{ csrf_field }}
+            <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+            <input type="hidden" name="usemethod" value="submit_org_name">
+            <input type="text" name="org_name" class="form form-control" value="{{ org_name_setting|e('html_attr') }}" maxlength="{{ org_name_max }}" placeholder="Example University">
+            <button type="submit" class="btn btn-success">Save</button>
+        </form>
+    </div>
+
+    <nav class="es_list_tabs" aria-label="Which shares">
+        {% for tab in tabs %}
+            <a class="es_list_tab{{ tab.active ? ' es_list_tab_current' : '' }}" href="{{ tab.href|e('html_attr') }}"{% if tab.active %} aria-current="page"{% endif %}>
+                {{ tab.label|e }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    {{ search_box|raw }}
+
+    <div id="{{ list_target|e('html_attr') }}" class="es_list_body">
+        {{ table_html|raw }}
+    </div>
+</div>

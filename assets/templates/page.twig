@@ -1,0 +1,78 @@
+{# The module's page furniture: title, live search, and the content of whichever
+   route rendered. Autoescaped (the module's config.php). #}
+{# es_list: the sort headers and pager inside #krepo_results find this box
+   through it, so a click carries what is typed now (core javascript.js) #}
+<div class="krepo{% if search.box %} es_list{% endif %}">
+
+    <div class="krepo-head">
+        <h1><a href="{{ links.index|e('html_attr') }}"><i class="fa-solid fa-book"></i> Knowledge Repo</a></h1>
+        <p>Create helpful articles for everyone, or just yourself!</p>
+        <div class="krepo-head-actions">
+            {# live search: core's .es_livesearch, which waits for a pause in
+               typing and aborts the request it supersedes, then posts this
+               field's value as 'value' and replaces #krepo_results.
+
+               Shown only where something can receive the reply — see page().
+               html_element_post() ends in jQuery(target).empty().append(html),
+               which does nothing at all when the target is not on the page, so
+               a box on a route without a container fails in total silence. #}
+            {% if search.box %}
+                <input type="search"
+                       class="form form-control es_livesearch krepo-search"
+                       placeholder="Search articles…"
+                       aria-label="Search articles"
+                       data-targetdiv="#krepo_results"
+                       data-page="1"
+                       data-useclass="{{ search.useclass|e('html_attr') }}"
+                       data-usemethod="{{ search.usemethod|e('html_attr') }}"
+                       data-cat="{{ search.cat|e('html_attr') }}"
+                       data-tag="{{ search.tag|e('html_attr') }}"
+                       value="{{ search.q|e('html_attr') }}"
+                       autocomplete="off">
+            {% endif %}
+
+            <a href="{{ links.write|e('html_attr') }}" class="btn btn-success">
+                <i class="fa fa-plus"></i> New article
+            </a>
+
+            {# import files (3.14.0): the same as dropping them on the folder on
+               screen, and the keyboard's and the phone's way to do it — so a
+               real button, which javascript.js turns into a click on the hidden
+               picker beside it. The picker allows several; they are sent one
+               at a time. #}
+            {% if import %}
+                <button type="button" class="btn btn-secondary krepo-import-btn"
+                        data-max-bytes="{{ import.max_bytes }}"
+                        data-max-files="{{ import.max_files }}"
+                        data-formats="{{ import.formats|json_encode|e }}"
+                        data-refusals="{{ import.refusals|json_encode|e }}">
+                    <i class="fa fa-file-import" aria-hidden="true"></i> Import files…
+                </button>
+                <input type="file" class="krepo-import-input" multiple hidden
+                       accept=".{{ import.formats|join(',.') }}">
+            {% endif %}
+
+            {# opens the user guide in a modal (modal.js loads ajax_guide()) #}
+            <button type="button" class="btn btn-secondary es_ajax_modal"
+                    data-useclass="{{ classname|e('html_attr') }}"
+                    data-usemethod="ajax_guide"
+                    data-loading="Loading the guide…">
+                <i class="fa fa-question-circle"></i> Guide
+            </button>
+
+            {# everybody's since 3.5.0: anyone may keep private categories #}
+            <a href="{{ links.categories|e('html_attr') }}" class="btn btn-secondary">
+                <i class="fa fa-folder-tree"></i> Folders
+            </a>
+        </div>
+    </div>
+
+    {# The results container for a route that does not render its own. Emitted
+       with nothing inside it — .krepo-search-panel:empty hides it, so it costs
+       no space until someone types, and goes away again when they clear the
+       box. Keep it free of whitespace or :empty stops matching. #}
+    {% if search.panel %}<div class="krepo-results krepo-search-panel es_list_body" id="krepo_results"></div>{% endif %}
+
+    {{ content|raw }}
+
+</div>

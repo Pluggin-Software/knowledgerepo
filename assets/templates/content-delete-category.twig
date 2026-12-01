@@ -1,0 +1,39 @@
+{# "Are you sure?" before a category goes. Reached at /deletecategory/{id}. #}
+<div class="krepo-confirm">
+
+    <h2>Remove this folder?</h2>
+
+    <p class="krepo-confirm-what">{{ cat.title|e }}</p>
+
+    {# what happens to what is inside (3.12.0): it moves up a level, to the
+       folder this one is in, or to the top level #}
+    {% set dest = parent.title is defined and parent.title ? '“' ~ parent.title ~ '”' : 'the top level' %}
+    <p>
+        {% if cat.article_count > 0 %}
+            {{ cat.article_count }} article{% if cat.article_count != 1 %}s{% endif %}
+            {% if cat.article_count == 1 %}is{% else %}are{% endif %} filed in it.
+            {% if parent.title is defined and parent.title %}They will be filed in {{ dest }} instead, and stay wherever else they are.
+            {% else %}They are kept — they simply stop being filed here.{% endif %}
+        {% else %}
+            No articles are filed in it.
+        {% endif %}
+        {% if subfolders > 0 %}
+            Its {{ subfolders }} folder{% if subfolders != 1 %}s{% endif %} will move to {{ dest }}.
+        {% endif %}
+    </p>
+
+    <form method="post" action="">
+        {{ csrf_field }}
+        <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+        <input type="hidden" name="usemethod" value="delete_category">
+        <input type="hidden" name="method_attribute_to_pass" value="{{ cat.mdsg_krepo_cats_id }}">
+
+        <div class="krepo-form-actions">
+            <button type="submit" class="btn btn-danger">
+                <i class="fa fa-trash"></i> Yes, remove it
+            </button>
+            <a class="btn btn-default" href="{{ links.categories|e('html_attr') }}">Cancel</a>
+        </div>
+    </form>
+
+</div>

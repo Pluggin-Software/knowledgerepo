@@ -1,0 +1,289 @@
+{# One article. article.content is HTML written by staff in the editor and is
+   printed as authored — everything else here is escaped. #}
+<div class="krepo-article">
+
+    <p class="krepo-back"><a href="{{ links.index|e('html_attr') }}">&laquo; All articles</a></p>
+
+    {# An old version on screen. Only the words are versioned: privacy,
+       filing, tags and sharing below are the article's as it is now. #}
+    {% if revision %}
+        <div class="krepo-revision-banner">
+            <div>
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                You are viewing <strong>revision #{{ revision.revision_no }}</strong>, saved
+                {% if revision.date_saved %}{{ revision.date_saved|date('j M Y, g:ia') }}{% endif %}
+                {% if not revision.is_baseline %}by {{ revision.who|e }}{% endif %}.
+                The current version is #{{ current_revision }}.
+            </div>
+            <div class="krepo-revision-actions">
+                <form method="post" action="">
+                    {{ csrf_field }}
+                    <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+                    <input type="hidden" name="usemethod" value="restore_revision">
+                    <input type="hidden" name="mdsg_krepo_id" value="{{ article.mdsg_krepo_id }}">
+                    <input type="hidden" name="revision_no" value="{{ revision.revision_no }}">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore as current version
+                    </button>
+                </form>
+                <a class="btn btn-default" href="{{ links.article|e('html_attr') }}/{{ article.mdsg_krepo_id }}">Back to current</a>
+            </div>
+            <p class="krepo-revision-note">Restoring adds no new revision and keeps every other version in the list, so you can roll forward again.</p>
+        </div>
+    {% endif %}
+
+    {# an import not checked yet (3.14.0): Looks right clears the mark, and in
+       a shelf folder shares it; a save in the editor clears it too #}
+    {% if import.banner %}
+        <div class="krepo-import-banner">
+            <div>
+                <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+                Imported from <strong>{{ import.from }}</strong>. Check it, then mark it as done.
+            </div>
+            <div class="krepo-revision-actions">
+                <form method="post" action="">
+                    {{ csrf_field }}
+                    <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+                    <input type="hidden" name="usemethod" value="import_checked">
+                    <input type="hidden" name="mdsg_krepo_id" value="{{ article.mdsg_krepo_id }}">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> {{ import.shares ? 'Looks right, share it' : 'Looks right' }}
+                    </button>
+                    {# the same, then on: straight to the next import still to
+                       check, or back to the list of them #}
+                    {% if import.others %}
+                        <button type="submit" class="btn btn-success" name="then" value="next"
+                                title="{{ import.shares ? 'Shares it too, as Looks right does. ' : '' }}Opens the next import to check">
+                            <i class="fa-solid fa-forward" aria-hidden="true"></i> Looks right, next ({{ import.others }} left)
+                        </button>
+                        <button type="submit" class="btn btn-default" name="then" value="review"
+                                title="{{ import.shares ? 'Shares it too, as Looks right does. ' : '' }}{{ import.others }} more to check">
+                            <i class="fa-solid fa-list-check" aria-hidden="true"></i> Looks right and return to import review
+                        </button>
+                    {% endif %}
+                </form>
+                <a class="btn btn-default" href="{{ links.write|e('html_attr') }}/{{ article.mdsg_krepo_id }}">Edit</a>
+            </div>
+        </div>
+    {% endif %}
+
+    {# a PDF import beside its original while it is checked (wide screens;
+       on a phone the original is the link at the top of the article) #}
+    {% if import.original %}
+    <div class="krepo-compare">
+    <div class="krepo-compare-main">
+    {% endif %}
+
+    <h2>
+        {{ article.title|e }}
+        {% if article.is_private %}
+            {% if is_mine %}
+                <span class="krepo-private" title="Only you and the people you share it with can see this article">Private</span>
+            {% else %}
+                <span class="krepo-private" title="A private article its author has shared with you">Shared with you</span>
+            {% endif %}
+        {% endif %}
+    </h2>
+
+    <div class="krepo-item-meta">
+        {{ article.user_first|e }} {{ article.user_last|e }}
+        {% if article.date_added %} · Added {{ article.date_added|date('j M Y') }}{% endif %}
+        {% if article.date_modified %} · Revised {{ article.date_modified|date('j M Y') }}{% endif %}
+    </div>
+
+    {# where it lives (3.12.0): every folder it is in that this reader can see,
+       as a full path with each part a link; folders they cannot see are
+       counted, never named #}
+    {% if article.folder_paths or article.hidden_folders %}
+        <div class="krepo-article-cats">
+            <span class="krepo-in-label"><i class="fa fa-folder-open" aria-hidden="true"></i> In</span>
+            {% for path in article.folder_paths %}
+                <span class="krepo-path{% if path|last.is_private %} is-private{% endif %}">
+                    {% for step in path %}{% if not loop.first %}<span class="krepo-path-sep" aria-hidden="true">›</span>{% endif %}<a href="{{ links.index|e('html_attr') }}?cat={{ step.id }}">{{ step.title|e }}</a>{% endfor %}
+                </span>
+            {% endfor %}
+            {% if article.hidden_folders %}
+                <span class="krepo-hidden-folders">{{ article.folder_paths ? 'and ' : '' }}{{ article.hidden_folders }} other private folder{{ article.hidden_folders == 1 ? '' : 's' }}</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# tags are core's (estuaries\Tags); each opens the shelf filtered by it.
+       Names are typed by anybody, so escaped like everything else here. #}
+    {% if article.tags %}
+        <div class="krepo-article-tags">
+            {% for t in article.tags %}
+                <a class="krepo-label" href="{{ links.index|e('html_attr') }}?tag={{ t.slug|e('url') }}"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ t.name|e }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {# who can read it: for the author only, and only while it is private.
+       Change sharing opens the Share dialog (3.15.0). #}
+    {% if article.is_private and can_remove %}
+        <div class="krepo-shared-with">
+            {% if not shares and not folders %}
+                {% if guest_count %}
+                    <i class="fa fa-users"></i> Only you and {{ guest_count }} outside guest{{ guest_count == 1 ? '' : 's' }} can read this.
+                {% else %}
+                    <i class="fa fa-user-secret"></i> Only you can read this.
+                {% endif %}
+            {% else %}
+                <i class="fa fa-users"></i> Shared with
+            {% endif %}
+            {% for s in shares %}
+                <span class="krepo-grantee" title="{{ s.grantee_type == 'role' ? 'Everyone with this role' : 'One person' }}{{ s.can_edit ? ', can edit' : ', can read' }}">
+                    {% if s.grantee_type == 'role' %}<i class="fa fa-id-badge"></i> {% endif %}{{ s.name|e }}{% if s.can_edit %} <i class="fa fa-pencil" aria-label="can edit"></i>{% endif %}
+                </span>
+            {% endfor %}
+            {% for f in folders %}
+                <span class="krepo-grantee" title="Everyone this private folder is shared with">
+                    <i class="fa fa-lock"></i> everyone in {{ f.title|e }}
+                </span>
+            {% endfor %}
+            {% if guest_count and (shares or folders) %}
+                <span class="krepo-grantee" title="People outside {{ org_name }}, invited by email, view only">
+                    <i class="fa fa-envelope"></i> {{ guest_count }} outside guest{{ guest_count == 1 ? '' : 's' }}
+                </span>
+            {% endif %}
+            {% if can_share %}
+                <button type="button" class="krepo-share-manage es_ajax_modal"
+                        data-useclass="{{ classname|e('html_attr') }}" data-usemethod="ajax_share_dialog"
+                        data-target="article" data-target_id="{{ article.mdsg_krepo_id }}"
+                        data-loading="Loading sharing…">Change sharing</button>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# The article's buttons (3.15.0: moved up from the foot, two rows — fix
+       round 1). The downloads, Edit, Share and Remove act on the CURRENT
+       version, so they are left out beside an old one, where they would
+       read as acting on what is shown. Row 1 is bookmark/downloads plus
+       whichever of Share / Copy link applies (never both); row 2 is
+       Edit / View revisions / Remove. A row with nothing to show for this
+       reader renders no div at all, so there is no empty gap. #}
+    <div class="krepo-article-actions">
+        <div class="krepo-actions-row">
+            {# the button re-renders itself into this span on toggle #}
+            <span id="krepo_bookmark">{{ bookmark|raw }}</span>
+
+            {# plain links: each route sends the file with a download header, so
+               the browser saves it and stays on this page #}
+            {% if not revision %}
+            <a class="btn btn-default" href="{{ links.docx|e('html_attr') }}/{{ article.mdsg_krepo_id }}"
+               title="Download this article as a Word document">
+                <i class="fa fa-file-word"></i> <span class="krepo-long-label">Download as </span>Word
+            </a>
+            <a class="btn btn-default" href="{{ links.pdf|e('html_attr') }}/{{ article.mdsg_krepo_id }}"
+               title="Download this article as a PDF">
+                <i class="fa fa-file-pdf"></i> <span class="krepo-long-label">Download as </span>PDF
+            </a>
+            {% endif %}
+
+            {# who may read it: the Share dialog, for whoever manages it. It posts
+               target_id, never id (PostRouter would hand a posted id over alone) #}
+            {% if can_share and not revision %}
+                <button type="button" class="btn btn-default es_ajax_modal krepo-share-open"
+                        data-useclass="{{ classname|e('html_attr') }}" data-usemethod="ajax_share_dialog"
+                        data-target="article" data-target_id="{{ article.mdsg_krepo_id }}"
+                        data-loading="Loading sharing…">
+                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+                </button>
+            {% endif %}
+
+            {# anyone who can read this but not share it gets a plain link to
+               copy instead (3.15.0); a manager's copy link is inside the dialog,
+               so this never doubles up with Share. While it has a live open
+               link (3.17.0) it copies that, as "Copy public link" #}
+            {% if not can_share and not revision %}
+                <button type="button" class="btn btn-default krepo-copy-link" data-url="{{ article_url|e('html_attr') }}" data-label="{{ copy_label }}">
+                    <i class="fa fa-{{ copy_label == 'Copy public link' ? 'globe' : 'link' }}" aria-hidden="true"></i> <span class="krepo-copy-link-label">{{ copy_label }}</span>
+                </button>
+            {% endif %}
+
+            {# Email link (3.15.0): tell colleagues about it, with a note. A
+               reader who is not a manager, on a public article only. It posts
+               mdsg_krepo_id, never id (PostRouter would hand a posted id over alone) #}
+            {% if can_email_link and not can_share and not revision %}
+                <button type="button" class="btn btn-default es_ajax_modal krepo-email-link"
+                        data-useclass="{{ classname|e('html_attr') }}" data-usemethod="ajax_email_link_dialog"
+                        data-mdsg_krepo_id="{{ article.mdsg_krepo_id }}"
+                        data-loading="Loading…">
+                    <i class="fa fa-envelope" aria-hidden="true"></i> Email link
+                </button>
+            {% endif %}
+        </div>
+
+        {% if (can_edit and not revision) or history %}
+        <div class="krepo-actions-row">
+            {% if can_edit and not revision %}
+                <a class="btn btn-warning" href="{{ links.write|e('html_attr') }}/{{ article.mdsg_krepo_id }}">
+                    <i class="fa fa-edit"></i> Edit
+                </a>
+            {% endif %}
+
+            {% if history %}
+                <button type="button" class="btn btn-default" data-bs-toggle="offcanvas"
+                        data-bs-target="#krepo_revisions_panel" aria-controls="krepo_revisions_panel">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> View revisions
+                </button>
+            {% endif %}
+
+            {# a link to the confirmation screen, not an immediate delete: core's
+               html_element_post has no confirm of its own. The author's alone —
+               an edit share does not include removing it #}
+            {% if can_edit and can_remove and not revision %}
+                <a class="btn btn-danger" href="{{ links.delete|e('html_attr') }}/{{ article.mdsg_krepo_id }}">
+                    <i class="fa fa-trash"></i> Remove
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="krepo-content">{{ article.content|raw }}</div>
+
+    {# decrypted by get_article(); escaped, unlike the content above, because
+       it is typed as plain text and never passes through the editor #}
+    {% if article.secret.stored %}
+        <div class="krepo-secret">
+            <div class="krepo-secret-label"><i class="fa fa-lock"></i> Secret Field</div>
+            {% if article.secret.readable %}
+                <pre class="krepo-secret-value">{{ article.secret.value|e }}</pre>
+            {% else %}
+                <p class="krepo-secret-unreadable">A secret is stored, but this server cannot decrypt it.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# The revision panel slides in from the left (Bootstrap offcanvas, the
+       same component as the site's quicklinks, from the other side). Editors
+       only — see KnowledgeRepo::rout_article(). #}
+    {% if history %}
+        <aside class="offcanvas offcanvas-start krepo-revisions-panel" tabindex="-1" id="krepo_revisions_panel"
+               aria-labelledby="krepo_revisions_title">
+            <div class="offcanvas-header">
+                <h4 class="offcanvas-title" id="krepo_revisions_title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Revisions</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body es_list_body" id="krepo_revisions">
+                {{ revisions_html|raw }}
+            </div>
+        </aside>
+    {% endif %}
+
+    {# the foot of a CHECKED import only: before that the banner speaks, and
+       only to whoever may check it #}
+    {% if import.from and import.checked %}
+        <p class="krepo-imported-from">Imported from {{ import.from }}</p>
+    {% endif %}
+
+    {% if import.original %}
+    </div>
+    <aside class="krepo-compare-side" aria-label="The original PDF">
+        <iframe class="krepo-compare-pdf" src="{{ links.original|e('html_attr') }}/{{ article.mdsg_krepo_id }}" title="The original PDF, {{ import.from|e('html_attr') }}" loading="lazy"></iframe>
+    </aside>
+    </div>
+    {% endif %}
+
+</div>

@@ -1,0 +1,23 @@
+{# A shared folder, for an outside guest (3.16.0), from
+   KnowledgeRepo::rout_shared(): its name and the titles of the articles
+   filed in it now, each opening on the outside page. Nothing about any other
+   folder, and no names but the sharer's. #}
+<section class="krepo-outside-card krepo-outside-folder">
+    <h1 class="krepo-outside-title">{{ title }}</h1>
+    {% if articles %}
+        <ul class="krepo-outside-list">
+            {% for a in articles %}
+                <li><a href="{{ a.url }}">{{ a.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="krepo-outside-empty">There is nothing in this folder yet.</p>
+    {% endif %}
+    <footer class="krepo-outside-foot">
+        {% if sharer %}<span>{{ shared_by }} {{ sharer }}</span>{% endif %}
+        {% if copy_url %}
+            <button type="button" class="krepo-outside-copy" data-url="{{ copy_url }}" data-label="Copy public link"><span class="krepo-outside-copy-label">Copy public link</span></button>
+        {% endif %}
+        <a class="krepo-outside-signout" href="{{ leave_url }}">{{ leave_label }}</a>
+    </footer>
+</section>

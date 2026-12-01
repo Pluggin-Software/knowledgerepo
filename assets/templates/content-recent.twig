@@ -1,0 +1,23 @@
+{# The shelf's "recently added or edited" view: the dashboard widget's initial
+   view, expanded — more rows, and the author. Part of the shelf's fragment, so
+   a search replaces it and clearing the box brings it back. #}
+<section class="krepo-recent">
+    <h2 class="krepo-section-title">Recently added or edited</h2>
+    <ul class="krepo-list">
+        {% for row in rows %}
+            <li class="krepo-item{% if row.is_private %} is-private{% endif %}">
+                <a class="krepo-item-title" href="{{ links.article|e('html_attr') }}/{{ row.mdsg_krepo_id }}">{{ row.title|e }}</a>
+                {% if row.is_private %}
+                    {% if row.is_mine %}
+                        <span class="krepo-private" title="Only you and the people you share it with can see this article">Private</span>
+                    {% else %}
+                        <span class="krepo-private" title="A private article its author has shared with you">Shared with you</span>
+                    {% endif %}
+                {% endif %}
+                <div class="krepo-item-meta">
+                    {{ row.author|e }}{% if row.touched %} · {{ row.is_edited ? 'Edited' : 'New' }} {{ row.touched|date('j M Y') }}{% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+</section>

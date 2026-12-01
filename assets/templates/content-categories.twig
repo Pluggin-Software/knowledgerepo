@@ -1,0 +1,151 @@
+{# Categories. Everybody's page since 3.5.0: your private categories, the
+   private ones shared with you, and — for an admin — the shelf.
+
+   A private category is a shared folder: every private article filed under it
+   can be read by the category's owner and by everyone it is shared with. #}
+<div class="krepo-cats-admin">
+
+    <p class="krepo-back"><a href="{{ links.index|e('html_attr') }}">&laquo; All articles</a></p>
+
+    <h2>Folders</h2>
+
+    {% if sharing %}
+
+        <div class="krepo-cats-section">
+            <div class="krepo-cats-section-head">
+                <h3><i class="fa fa-lock"></i> Your private folders</h3>
+                <a class="btn btn-success btn-sm" href="{{ links.editcategory|e('html_attr') }}">
+                    <i class="fa fa-plus"></i> New private folder
+                </a>
+            </div>
+            <p class="krepo-share-note">
+                Only you and the people you share it with can see a private folder.
+                Sharing one shares every private article filed under it.
+            </p>
+
+            <table class="krepo-cat-table">
+                <thead>
+                    <tr><th>Folder</th><th>Shared with</th><th>Articles</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for cat in mine %}
+                        <tr>
+                            <td style="padding-left: calc(8px + {{ cat.depth|default(0) }} * 18px)">{% if cat.depth|default(0) > 0 %}<span class="krepo-muted" aria-hidden="true">└ </span>{% endif %}<a href="{{ links.index|e('html_attr') }}?cat={{ cat.mdsg_krepo_cats_id }}">{{ cat.title|e }}</a></td>
+                            <td>
+                                {% for s in cat.shares %}
+                                    <span class="krepo-grantee">
+                                        {% if s.grantee_type == 'role' %}<i class="fa fa-id-badge"></i> {% endif %}{{ s.name|e }}{% if s.can_edit %} <i class="fa fa-pencil" aria-label="can edit" title="can edit"></i>{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="krepo-muted">Nobody yet</span>
+                                {% endfor %}
+                            </td>
+                            <td>{{ cat.article_count }}</td>
+                            <td class="krepo-cat-actions">
+                                <a class="btn btn-warning btn-sm"
+                                   href="{{ links.editcategory|e('html_attr') }}/{{ cat.mdsg_krepo_cats_id }}"
+                                   title="Rename">
+                                    <i class="fa fa-edit"></i>
+                                </a>
+                                <a class="btn btn-danger btn-sm"
+                                   href="{{ links.deletecategory|e('html_attr') }}/{{ cat.mdsg_krepo_cats_id }}"
+                                   title="Remove this folder">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="krepo-empty">You have no private folders.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if given %}
+            <div class="krepo-cats-section">
+                <h3><i class="fa fa-users"></i> Shared with you</h3>
+                <table class="krepo-cat-table">
+                    <thead>
+                        <tr><th>Folder</th><th>Owner</th><th>You can</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in given %}
+                            <tr>
+                                <td><a href="{{ links.index|e('html_attr') }}?cat={{ cat.mdsg_krepo_cats_id }}">{{ cat.title|e }}</a></td>
+                                <td>{{ cat.owner|e }}</td>
+                                <td>{{ cat.can_edit ? 'read, edit and file articles here' : 'read' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+    {% if is_admin %}
+        <div class="krepo-cats-section">
+            <h3><i class="fa fa-arrow-up-right-from-square"></i> Shared outside</h3>
+            <p class="krepo-share-note">
+                Every article or folder open right now to someone with no account here — an
+                invited guest, or anyone with an open link.
+            </p>
+            <a class="btn btn-default btn-sm" href="{{ links.sharedoutside|e('html_attr') }}">See what is shared outside {{ org_name }}</a>
+        </div>
+
+        <div class="krepo-cats-section">
+            <h3><i class="fa fa-tags"></i> Community folders</h3>
+            <p class="krepo-share-note">Everyone sees these. Only Knowledge Repo admins can add or remove them.</p>
+
+            <form method="post" action="" class="krepo-cat-add">
+                {{ csrf_field }}
+                <input type="hidden" name="useclass" value="{{ classname|e('html_attr') }}">
+                <input type="hidden" name="usemethod" value="save_category">
+                <input type="text" name="title" class="form form-control" placeholder="New community folder name" required>
+                {% if shelf_places %}
+                    <select name="parent_id" class="form form-control" aria-label="Located in">
+                        {% for p in shelf_places %}
+                            <option value="{{ p.id }}"{% if p.id == parent %} selected{% endif %}>{% if p.depth > 0 %}{% for i in 1..p.depth %}— {% endfor %}{% else %}In: {% endif %}{{ p.title|e }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <button type="submit" class="btn btn-success"><i class="fa fa-plus"></i> Add</button>
+            </form>
+
+            {# The count is every article filed under the category, including
+               private ones this admin cannot read — it is a number, not a list,
+               so it reveals nothing about them. #}
+            <table class="krepo-cat-table">
+                <thead>
+                    <tr><th>Folder</th><th>Articles</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                        <tr>
+                            <td style="padding-left: calc(8px + {{ cat.depth|default(0) }} * 18px)">
+                                {% if cat.depth|default(0) > 0 %}<span class="krepo-muted" aria-hidden="true">└ </span>{% endif %}{{ cat.title|e }}
+                                {% if cat.is_system %}
+                                    <span class="krepo-system" title="Managed by the system">automatic</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ cat.article_count }}</td>
+                            <td>
+                                {% if not cat.is_system %}
+                                    {# to the confirmation screen, not straight to deletion #}
+                                    <a class="btn btn-danger btn-sm"
+                                       href="{{ links.deletecategory|e('html_attr') }}/{{ cat.mdsg_krepo_cats_id }}"
+                                       title="Remove this folder">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="krepo-empty">No folders yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+</div>

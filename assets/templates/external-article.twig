@@ -1,0 +1,23 @@
+{# One shared article, for an outside guest (3.16.0), from
+   KnowledgeRepo::rout_shared(). Only what the share gives: the title, the
+   words (SafeHtml::rich() in the module, so |raw), the kept original if the
+   article is a PDF import, and who shared it. Never the Secret Field, the
+   history, the tags, the folders or any control.
+
+   A link visitor (3.17.0) reads the same page: "Shared publicly by", Close
+   instead of Sign out, and Copy public link (copy_url) while the link they
+   came by still works. #}
+<article class="krepo-outside-card krepo-outside-article">
+    <h1 class="krepo-outside-title">{{ title }}</h1>
+    <div class="krepo-outside-body">{{ content|raw }}</div>
+    {% if original %}
+        <p class="krepo-outside-original"><a href="{{ original }}">Download the original</a></p>
+    {% endif %}
+    <footer class="krepo-outside-foot">
+        {% if sharer %}<span>{{ shared_by }} {{ sharer }}</span>{% endif %}
+        {% if copy_url %}
+            <button type="button" class="krepo-outside-copy" data-url="{{ copy_url }}" data-label="Copy public link"><span class="krepo-outside-copy-label">Copy public link</span></button>
+        {% endif %}
+        <a class="krepo-outside-signout" href="{{ leave_url }}">{{ leave_label }}</a>
+    </footer>
+</article>

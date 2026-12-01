@@ -1,0 +1,32 @@
+{# The revision list, as a FRAGMENT: rendered into the panel with the article,
+   and again by ajax_revisions() for every page of it. Newest first. Each row
+   opens that version in place of the current one (?revision=N); the current
+   one — the article's pointer, not necessarily the newest after a restore —
+   is the article itself. Autoescaped (the module's config.php). #}
+<div class="es_list_head">{{ list.count|raw }}</div>
+
+{% if rows %}
+    <ol class="krepo-revisions">
+        {% for r in rows %}
+            <li class="{% if r.is_viewing %}is-viewing{% endif %}">
+                <a href="{{ r.href|e('html_attr') }}"{% if r.is_viewing %} aria-current="page"{% endif %}>
+                    <span class="krepo-rev-no">#{{ r.revision_no }}</span>
+                    {% if r.is_current %}<span class="krepo-rev-badge">Current</span>{% endif %}
+                    <span class="krepo-rev-when">{{ r.date_saved ? r.date_saved|date('j M Y, g:ia') : 'Date unknown' }}</span>
+                    <span class="krepo-rev-who">
+                        {% if r.is_baseline %}
+                            {# written by the 3.11.0 migration: who wrote it is not on record #}
+                            As it stood when history began
+                        {% else %}
+                            {# an edit made while an older version was current #}
+                            {{ r.who|e }}{% if r.based_on %}, edited from #{{ r.based_on }}{% endif %}
+                        {% endif %}
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ol>
+    {{ list.pager|raw }}
+{% else %}
+    <p class="krepo-empty">No revisions yet. The next save starts the history.</p>
+{% endif %}

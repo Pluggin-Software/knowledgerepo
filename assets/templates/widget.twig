@@ -1,0 +1,43 @@
+{# Knowledge Repo dashboard widget: title, live search, results below.
+
+   The <link> is here rather than registered through the module config because
+   this template is delivered by an AJAX call — the dashboard page has already
+   been sent by the time the module registers its assets. The Tasks and Desk
+   Reservations widgets carry theirs the same way. No <script>: the search is
+   core's, and nothing else in the module's script applies to a widget.
+
+   The search box is core's .es_livesearch, as on the module's page: it waits
+   for a pause in typing and aborts the request it supersedes. That handler is
+   bound with $(document).on(...), so it reaches this input even though the
+   widget arrived after the page was ready.
+
+   Autoescaped (the module's config.php). #}
+<link rel="stylesheet" href="{{ module_folder }}/assets/css/styles.css" type="text/css">
+<div class="widget krepo-widget es_list dw-body">
+
+    <header class="dw-head">
+        <h2 class="dw-title">
+            {% if url %}<a href="{{ url|e('html_attr') }}">{% endif %}<span class="dw-icon" aria-hidden="true"><i class="fa-solid fa-book"></i></span>Knowledge Repo{% if url %}</a>{% endif %}
+        </h2>
+        {% if write_url %}
+            <div class="dw-actions"><a href="{{ write_url|e('html_attr') }}" class="dw-action krepo-widget-new" title="Write a new article"><i class="fa-solid fa-plus" aria-hidden="true"></i> New</a></div>
+        {% endif %}
+    </header>
+
+    <div class="content krepo-widget-body">
+
+        {# a real label, hidden: a placeholder is not one, and WAVE said so #}
+        <label class="visually-hidden" for="krepo_widget_q">Search the Knowledge Repo</label>
+        <input type="search" id="krepo_widget_q"
+               class="form form-control es_livesearch krepo-search"
+               placeholder="Search articles…"
+               data-targetdiv="#krepo_widget_results"
+               data-useclass="{{ search.useclass|e('html_attr') }}"
+               data-usemethod="{{ search.usemethod|e('html_attr') }}"
+               autocomplete="off">
+
+        <div id="krepo_widget_results" class="krepo-widget-results es_list_body">{{ results|raw }}</div>
+
+    </div>
+
+</div>
